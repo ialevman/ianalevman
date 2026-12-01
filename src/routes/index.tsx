@@ -64,7 +64,7 @@ function Index() {
                   {items.map((w) => (
                     <Link key={w.slug} to="/works/$slug" params={{ slug: w.slug }} className="group block">
                       <img src={w.image} alt={w.title} width={w.w} height={w.h} loading="lazy"
-                        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom" : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
+                        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
                       <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
                         <span className="text-[15px] font-normal group-hover:underline">{w.title}</span>
                         <Label className="gallery-caption">{w.year}{w.available ? "" : " · Sold"}{onlyAvailable && w.price ? ` · ${w.price}` : ""}</Label>
