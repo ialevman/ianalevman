@@ -30,7 +30,7 @@ function Index() {
     <div>
       <div className="mt-6 md:mt-10"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
-        Video performance: Mirror in the Mirror, 2026
+        Video performance: Mirror in the mirror, 2026
       </p>
 
       <section data-artworks-start className="gallery-lettering mt-20">
