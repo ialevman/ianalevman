@@ -90,7 +90,8 @@ export function AcquireSheet({ work }: { work: Work }) {
           </div>
         ) : (
           <>
-            {!enquiry && (
+            {/* Without card payments, "Request" just opens the form; once it's open only "Send" remains, so there is one clear button. */}
+            {!enquiry && !(request && asking) && (
               <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
                 {canPay && (
                   <Button variant="default" onClick={() => { setAsking(false); setPaying(true); track("begin_checkout", { artwork_id: work.slug, value: Number(work.price.replace(/[^\d]/g, "")) || 0, currency: "EUR" }); }} className="purchase-action purchase-primary">Buy now</Button>
@@ -140,7 +141,7 @@ export function AcquireSheet({ work }: { work: Work }) {
                   <span className="ui-control opacity-70">{request ? "Message (optional)" : "Question"}</span>
                   <textarea required={!request} name="message" rows={3} className="rounded-[3px] border border-[color:var(--ruling)] bg-transparent p-2 text-[15px] focus:outline-[color:var(--action-ink)]" />
                 </label>
-                <Button type="submit" variant="lettering" disabled={sending} className="ui-button self-start">{sending ? "Sending…" : "Send"}</Button>
+                <Button type="submit" variant={request ? "default" : "lettering"} disabled={sending} className={request ? "purchase-action purchase-primary self-stretch" : "ui-button self-start"}>{sending ? "Sending…" : "Send"}</Button>
               </form>
             )}
           </>
