@@ -80,6 +80,7 @@ export function workKeywords(w: Work): string[] {
     ...(m.includes("vintage paper") ? ["drawing on vintage paper"] : []),
     ...(m.includes("cardboard") ? ["drawing on cardboard"] : []),
     ...(w.size.includes("29 × 21") ? ["A4 original artwork", "small artwork"] : []),
-    ...(w.text.includes("Saaremaa") || w.text.includes("Kuressaare") ? ["Saaremaa art", "Estonian landscape art"] : []),
+    ...(w.series === "home-is-a-place-ive-never-been" ? ["Saaremaa art", "art about home and belonging"] : []),
+    ...(w.series === "cupboard" ? ["drawing in a vintage album", "art about memory"] : []),
   ];
 }
