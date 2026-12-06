@@ -1,40 +1,40 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import type { Work } from "@/data/works";
 import { Button } from "@/components/ui/button";
 import { sendForm, SEND_FAILED, MAIL_OPENED } from "@/lib/send-form";
-import { checkoutEnabled, startCheckout } from "@/lib/checkout";
 const bottle = { url: "/media/acquire-whole-bottle.webp" };
 
+/** Automatic reply the buyer receives by email right after sending a purchase request. */
+function purchaseReply(work: Work) {
+  return [
+    `Thank you for your request to acquire "${work.title}" (${work.year}).`,
+    `It has reached me, and I'll write back within an hour with the payment details and delivery to your address. The price, ${work.price}, already includes insured delivery and a certificate of authenticity.`,
+    "Iana Levman",
+  ].join("\n\n");
+}
+
+/** Automatic reply to a question about a work shown on request (video). */
+function enquiryReply(work: Work) {
+  return [`Thank you for your message about "${work.title}" (${work.year}). I'll reply within a day.`, "Iana Levman"].join("\n\n");
+}
+
 /**
- * Side panel for a work. Works for sale show price, Buy and "Ask about this work";
- * works shown on request (video) open straight to the question form.
+ * Side panel for a work. For sale: a purchase request that emails the artist (the buyer gets an automatic reply
+ * and payment details follow by email). On request (video): a question form.
+ * Card payment (src/lib/checkout.ts) is ready but not shown for now.
  */
 export function AcquireSheet({ work }: { work: Work }) {
   const enquiry = !!work.onRequest;
   const [open, setOpen] = useState(false);
-  const [asking, setAsking] = useState(enquiry);
   const [sending, setSending] = useState(false);
-  // Card payment via Stripe, available once the Stripe key is set on the server.
-  const [canPay, setCanPay] = useState(false);
-  const [paying, setPaying] = useState(false);
-  useEffect(() => {
-    if (!open || enquiry || work.paymentLink) return;
-    checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
-  }, [open, enquiry, work.paymentLink]);
-  const pay = async () => {
-    setPaying(true);
-    try {
-      const r = await startCheckout({ data: { slug: work.slug, origin: window.location.origin } });
-      if (r.ok) { window.location.href = r.url; return; }
-      toast("Payment couldn't start. Please try again, or ask about this work below.");
-    } catch { toast("Payment couldn't start. Please try again, or ask about this work below."); }
-    setPaying(false);
-  };
+  const [done, setDone] = useState(false);
+  const field = "border-b border-[color:var(--ruling)] bg-transparent py-2 text-[15px] outline-none focus:border-[color:var(--action-ink)]";
+
   return (
-    <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setAsking(enquiry); }}>
+    <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setDone(false); }}>
       <SheetTrigger asChild>
         {enquiry ? (
           <Button variant="lettering" className="ui-button">Ask about this work</Button>
@@ -55,37 +55,56 @@ export function AcquireSheet({ work }: { work: Work }) {
           <p className="ui-control opacity-70">{[work.medium, work.size, work.duration].filter(Boolean).join(" · ")}</p>
           {!enquiry && <p className="text-sm font-normal text-muted-foreground">Price includes insured delivery anywhere in the world and a certificate of authenticity. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>}
         </div>
-        {!enquiry && (
-          <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
-            {work.paymentLink ? (
-              <Button asChild variant="default" className="purchase-action purchase-primary"><a href={work.paymentLink} target="_blank" rel="noreferrer">Buy now</a></Button>
-            ) : canPay ? (
-              <Button variant="default" onClick={pay} disabled={paying} className="purchase-action purchase-primary">{paying ? "Opening payment…" : "Buy now"}</Button>
-            ) : (
-              <Button disabled variant="default" className="purchase-action purchase-primary" title="Payment link not set up yet">Buy now · coming soon</Button>
-            )}
-            <Button variant="secondary" onClick={() => setAsking((a) => !a)} aria-expanded={asking} className="purchase-action purchase-secondary">Ask about this work</Button>
+
+        {done ? (
+          <div className="relative z-10 mt-8 space-y-3" role="status">
+            <p className="text-lg font-medium">Thank you.</p>
+            <p className="text-[15px] leading-relaxed">
+              {enquiry
+                ? "Your message has reached me. I'll reply within a day."
+                : "Your request has reached me. I'll reply within an hour with the payment details and delivery. A confirmation is on its way to your inbox."}
+            </p>
           </div>
-        )}
-        {asking && (
-          <form className="relative z-10 flex flex-col gap-4 py-4"
+        ) : (
+          <form className="relative z-10 mt-6 flex flex-col gap-4"
             onSubmit={async (e) => {
               e.preventDefault(); const f = new FormData(e.currentTarget); setSending(true);
-              const ok = await sendForm("Artwork enquiry", { artwork: `${work.title} (${work.year})`, price: work.price || "on request", name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), message: String(f.get("message") ?? "") });
+              const get = (k: string) => String(f.get(k) ?? "").trim();
+              const fields: Record<string, string> = enquiry
+                ? { artwork: `${work.title} (${work.year})`, name: get("name"), email: get("email"), message: get("message") }
+                : { artwork: `${work.title} (${work.year})`, price: work.price, name: get("name"), email: get("email"), country: get("country"), message: get("message") };
+              const ok = await sendForm(enquiry ? "Artwork enquiry" : "Purchase request", fields, enquiry ? enquiryReply(work) : purchaseReply(work));
               setSending(false);
-              if (ok) { setOpen(false); setAsking(enquiry); toast(ok === "sent" ? "Thank you — I'll reply soon." : MAIL_OPENED); } else toast(SEND_FAILED);
+              if (ok === "sent") setDone(true);
+              else if (ok === "mailto") toast(MAIL_OPENED);
+              else toast(SEND_FAILED);
             }}>
-            {[["name", "Your name", "text"], ["email", "Email", "email"]].map(([n, l, t]) => (
-              <label key={n} className="flex flex-col gap-1">
-                <span className="ui-control opacity-70">{l}</span>
-                <input required name={n} type={t} className="border-b border-[color:var(--ruling)] bg-transparent py-2 text-[15px] outline-none focus:border-[color:var(--action-ink)]" />
-              </label>
-            ))}
+            {!enquiry && (
+              <p className="text-[15px] leading-relaxed">
+                Leave your details and your request will come to me by email. I'll reply within an hour with the payment details.
+              </p>
+            )}
             <label className="flex flex-col gap-1">
-              <span className="ui-control opacity-70">Question</span>
-              <textarea name="message" rows={3} className="rounded-[3px] border border-[color:var(--ruling)] bg-transparent p-2 text-[15px] focus:outline-[color:var(--action-ink)]" />
+              <span className="ui-control opacity-70">Your name</span>
+              <input required name="name" type="text" autoComplete="name" className={field} />
             </label>
-            <Button type="submit" variant="lettering" disabled={sending} className="ui-button self-start">{sending ? "Sending…" : "Send"}</Button>
+            <label className="flex flex-col gap-1">
+              <span className="ui-control opacity-70">Email</span>
+              <input required name="email" type="email" autoComplete="email" className={field} />
+            </label>
+            {!enquiry && (
+              <label className="flex flex-col gap-1">
+                <span className="ui-control opacity-70">Country for delivery</span>
+                <input required name="country" type="text" autoComplete="country-name" className={field} />
+              </label>
+            )}
+            <label className="flex flex-col gap-1">
+              <span className="ui-control opacity-70">{enquiry ? "Question" : "Message (optional)"}</span>
+              <textarea name="message" rows={3} required={enquiry} className="rounded-[3px] border border-[color:var(--ruling)] bg-transparent p-2 text-[15px] focus:outline-[color:var(--action-ink)]" />
+            </label>
+            <Button type="submit" variant="default" disabled={sending} className={enquiry ? "ui-button self-start" : "purchase-action purchase-primary"}>
+              {sending ? "Sending…" : enquiry ? "Send" : "Send request"}
+            </Button>
           </form>
         )}
       </SheetContent>
