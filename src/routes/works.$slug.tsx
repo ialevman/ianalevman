@@ -11,6 +11,9 @@ import { track, trackPurchaseOnce } from "@/lib/analytics";
 import { artworkLd, canonical, keywordsMeta, workKeywords } from "@/lib/seo";
 import { toast } from "sonner";
 
+/** Paper sizes collectors know: 29 × 21 cm reads as A4. */
+const sizeLabel = (size: string) => (size === "29 × 21 cm" ? `${size} (A4)` : size);
+
 export const Route = createFileRoute("/works/$slug")({
   loader: ({ params }) => {
     const work = works.find((w) => w.slug === params.slug);
@@ -19,7 +22,7 @@ export const Route = createFileRoute("/works/$slug")({
   },
   head: ({ loaderData }) => {
     const t = loaderData ? `${loaderData.work.title} (${loaderData.work.year}) — ${loaderData.work.category === "Video" ? "video" : "work on paper"} by ${ARTIST}, contemporary artist` : "Work not found";
-    const d = loaderData ? [loaderData.work.medium, loaderData.work.size, loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") + (loaderData.work.price && loaderData.work.available && !loaderData.work.onRequest ? ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${loaderData.work.price}, insured worldwide shipping and certificate of authenticity included.` : ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`) : "This work could not be found.";
+    const d = loaderData ? [loaderData.work.medium, loaderData.work.size && sizeLabel(loaderData.work.size), loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") + (loaderData.work.shown ? ` Shown at ${loaderData.work.shown}.` : "") + (loaderData.work.price && loaderData.work.available && !loaderData.work.onRequest ? ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${loaderData.work.price}, insured worldwide shipping and certificate of authenticity included.` : ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`) : "This work could not be found.";
     return {
       meta: [
         { title: t }, { name: "description", content: d },
@@ -90,10 +93,16 @@ function WorkPage() {
         <div className="mt-8">
           <h1 className="page-title text-[32px] md:text-[44px]">{work.title}</h1>
           <div className="ui-control mt-4 flex flex-wrap gap-x-5 gap-y-1 opacity-70">
-            <span>{work.year}</span>{work.size && <span>{work.size}</span>}{work.duration && <span>{work.duration}</span>}<span>{work.category}</span>
+            <span>{work.year}</span>{work.size && <span>{sizeLabel(work.size)}</span>}{work.duration && <span>{work.duration}</span>}<span>{work.category}</span>
           </div>
         </div>
-        <p className="mt-6 text-base font-normal leading-relaxed">{work.text ? `${work.medium}. ${work.text}` : `${work.medium}.`}</p>
+        {/* The artist's own line about the work, then the plain facts. */}
+        {work.text && <p className="mt-6 text-lg font-normal leading-relaxed">{work.text}</p>}
+        <div className="ui-control mt-6 flex flex-col gap-1 opacity-70">
+          <span>{work.medium}</span>
+          {work.category === "Works on Paper" && <span>Delivered unframed</span>}
+          {work.shown && <span>Shown at {work.shown}</span>}
+        </div>
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
             <AcquireSheet work={work} />

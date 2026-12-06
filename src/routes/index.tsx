@@ -11,9 +11,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Iana Levman — Contemporary Artist, Tallinn, Estonia" },
-      { name: "description", content: "Iana Levman is a contemporary visual artist based in Tallinn, Estonia, working with painting, works on paper and video. Original drawings and works on paper for sale, insured worldwide shipping and certificate of authenticity included." },
+      { name: "description", content: "Drawings, works on paper and artist films by Iana Levman, a contemporary artist based in Tallinn, exploring home, memory and belonging. Original A4 drawings for sale, shipped worldwide." },
       { property: "og:title", content: "Iana Levman — Contemporary Artist, Tallinn, Estonia" },
-      { property: "og:description", content: "Iana Levman is a contemporary visual artist based in Tallinn, Estonia, working with painting, works on paper and video. Original drawings and works on paper for sale, insured worldwide shipping and certificate of authenticity included." },
+      { property: "og:description", content: "Drawings, works on paper and artist films by Iana Levman, a contemporary artist based in Tallinn, exploring home, memory and belonging. Original A4 drawings for sale, shipped worldwide." },
       { property: "og:type", content: "website" },
       keywordsMeta(),
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,6 +36,9 @@ function Index() {
       <blockquote className="artist-quote mx-auto mt-8 max-w-6xl px-5 text-center md:mt-12">
         <p>“The same place feels different when you’re free to leave.”</p>
       </blockquote>
+      <p className="mx-auto mt-4 max-w-2xl px-5 text-center text-base font-normal leading-relaxed md:text-lg">
+        I make drawings, paintings and films about the places and things that stay with you after you leave, and about what changes when you get to choose how close to come.
+      </p>
       <div className="mt-8 md:mt-12"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
         Video performance: Mirror in the mirror, 2026

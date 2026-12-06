@@ -7,6 +7,7 @@ import { WorkTile } from "@/components/work-tile";
 import { useSold, isForSale, soldLast } from "@/lib/sold";
 import { track } from "@/lib/analytics";
 import { canonical, keywordsMeta } from "@/lib/seo";
+import { INBOX } from "@/lib/send-form";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/series/$slug")({
   },
   head: ({ loaderData }) => {
     const t = loaderData ? `${loaderData.series.title} — series by ${ARTIST}, contemporary artist` : "Series not found";
-    const d = loaderData ? `${loaderData.series.years}, ${loaderData.series.medium}. ${loaderData.series.statement[0]}` : "This series could not be found.";
+    const d = loaderData ? loaderData.series.description ?? `${loaderData.series.title}, by ${ARTIST}: ${loaderData.series.medium}, ${loaderData.series.years}.` : "This series could not be found.";
     const lead = loaderData ? works.find((w) => w.slug === loaderData.series.lead) : undefined;
     return {
       meta: [
@@ -54,6 +55,13 @@ function SeriesPage() {
         <p className="ui-control mt-6 opacity-70">Series · {series.years} · {all.length} works · {series.size}</p>
         <div className="series-statement mt-6 max-w-2xl text-lg leading-relaxed">
           {series.statement.map((p, i) => <p key={i}>{p}</p>)}
+          {series.inquiry && (
+            <p>
+              {series.inquiry.before}
+              <a href={`mailto:${INBOX}?subject=${encodeURIComponent(series.inquiry.subject)}`} className="raw-link" onClick={() => track("inquire_click", { series_id: series.slug, kind: "whole_series" })}>{series.inquiry.link}</a>
+              {series.inquiry.after}
+            </p>
+          )}
         </div>
         <label className="ui-control mt-12 flex min-h-11 cursor-pointer items-center gap-2">
           <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className="size-4 shrink-0 accent-[color:var(--foreground)]" />
