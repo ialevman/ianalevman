@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { unlockVideo } from "@/lib/private-video";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { works, ARTIST, SERIES } from "@/data/works";
+import { works, ARTIST, SERIES, printOf } from "@/data/works";
+import { PrintSheet } from "@/components/work-tile";
 import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
-import { useSold, isForSale } from "@/lib/sold";
+import { useSold, isForSale, remaining } from "@/lib/sold";
 import { track, trackPurchaseOnce } from "@/lib/analytics";
 import { artworkLd, canonical, keywordsMeta, workKeywords } from "@/lib/seo";
 import { toast } from "sonner";
@@ -21,8 +22,15 @@ export const Route = createFileRoute("/works/$slug")({
     return { work };
   },
   head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.work.title} (${loaderData.work.year}) — ${loaderData.work.category === "Video" ? "video" : "work on paper"} by ${ARTIST}, contemporary artist` : "Work not found";
-    const d = loaderData ? [loaderData.work.medium, loaderData.work.size && sizeLabel(loaderData.work.size), loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") + (loaderData.work.shown ? ` Shown at ${loaderData.work.shown}.` : "") + (loaderData.work.price && loaderData.work.available && !loaderData.work.onRequest ? ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${loaderData.work.price}, insured worldwide shipping and certificate of authenticity included.` : ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`) : "This work could not be found.";
+    const w = loaderData?.work;
+    const kind = w?.category === "Video" ? "video" : w?.category === "Prints" ? "signed print" : "work on paper";
+    const t = w ? `${w.title} (${w.year}) — ${kind} by ${ARTIST}, contemporary artist` : "Work not found";
+    const offer = !w || !w.price || !w.available || w.onRequest
+      ? ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`
+      : w.category === "Prints"
+        ? ` Signed print of a drawing by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${w.price}, delivery worldwide included.`
+        : ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${w.price}, insured worldwide shipping and certificate of authenticity included.`;
+    const d = w ? [w.medium, w.size && sizeLabel(w.size), w.duration].filter(Boolean).join(", ") + (w.text ? `. ${w.text}` : ".") + (w.shown ? ` Shown at ${w.shown}.` : "") + offer : "This work could not be found.";
     return {
       meta: [
         { title: t }, { name: "description", content: d },
@@ -59,7 +67,11 @@ function WorkPage() {
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
   const series = SERIES.find((s) => s.slug === work.series);
-  const forSale = isForSale(work, useSold());
+  const sold = useSold();
+  const forSale = isForSale(work, sold);
+  const isPrint = work.category === "Prints";
+  const original = isPrint ? works.find((w) => w.slug === work.printOf) : undefined;
+  const print = isPrint ? undefined : printOf(work.slug);
   // Video works: the action button sits level with the bottom of the player.
   const wide = work.category === "Video";
   return (
@@ -78,7 +90,7 @@ function WorkPage() {
             </span>
           </a>
         ) : (
-          <ZoomImage src={work.image} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
+          isPrint ? <PrintSheet w={work} /> : <ZoomImage src={work.image} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
         )}
         {work.extra?.map((p) => (
           <ZoomImage key={p.src} src={p.src} alt={p.alt} w={p.w} h={p.h} loading="lazy" className="h-auto w-full" />
@@ -102,6 +114,8 @@ function WorkPage() {
           <span>{work.medium}</span>
           {work.category === "Works on Paper" && <span>Delivered unframed</span>}
           {work.shown && <span>Shown at {work.shown}</span>}
+          {original && <Link to="/works/$slug" params={{ slug: original.slug }} className="raw-link">Print of the original drawing</Link>}
+          {print && isForSale(print, sold) && <Link to="/works/$slug" params={{ slug: print.slug }} className="raw-link">Also as a signed print, {print.price}</Link>}
         </div>
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
@@ -109,11 +123,11 @@ function WorkPage() {
           ) : forSale ? (
             <>
               <p className="text-xl font-medium">{work.price}</p>
-              <p className="ui-control mb-5 mt-1 opacity-70">Delivery included</p>
+              <p className="ui-control mb-5 mt-1 opacity-70">Delivery included{isPrint ? ` · ${remaining(work, sold)} left` : ""}</p>
               <AcquireSheet work={work} />
             </>
           ) : (
-            <p className="ui-control">Sold</p>
+            <p className="ui-control">{isPrint ? "Sold out" : "Sold"}</p>
           )}
         </div>
       </aside>

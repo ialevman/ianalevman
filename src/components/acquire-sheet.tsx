@@ -60,7 +60,9 @@ export function AcquireSheet({ work }: { work: Work }) {
           <p className="ui-control opacity-70">{[work.medium, work.size, work.duration].filter(Boolean).join(" · ")}</p>
           {!enquiry && (
             <p className="text-sm font-normal text-muted-foreground">
-              Price includes insured delivery anywhere in the world and a certificate of authenticity.{" "}
+              {work.category === "Prints"
+                ? "Price includes delivery anywhere in the world."
+                : "Price includes insured delivery anywhere in the world and a certificate of authenticity."}{" "}
               {/* New tab, so a buyer in the middle of paying doesn't leave the panel. */}
               <a href="/shipping" target="_blank" rel="noopener" className="underline underline-offset-4">Shipping and documents ↗</a>
             </p>

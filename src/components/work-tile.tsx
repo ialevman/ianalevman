@@ -3,17 +3,33 @@ import type { Series, Work } from "@/data/works";
 import { Label } from "@/components/site-chrome";
 import { useSold, isSold } from "@/lib/sold";
 
+/**
+ * A print shown as a sheet of paper: the drawing on a white 40 × 50 sheet with a margin and a soft
+ * shadow, so it reads as a print rather than the original.
+ */
+export function PrintSheet({ w, className = "", lazy = false }: { w: Work; className?: string; lazy?: boolean }) {
+  return (
+    <div className={`print-sheet ${w.w > w.h ? "aspect-[5/4]" : "aspect-[4/5]"} ${className}`}>
+      <img src={w.image} alt={`${w.title}, signed print`} width={w.w} height={w.h} loading={lazy ? "lazy" : undefined} className="fade-in" />
+    </div>
+  );
+}
+
 /** One artwork in the two-column gallery grid; shared by the home page and series pages. */
 export function WorkTile({ w, showPrice = false }: { w: Work; showPrice?: boolean }) {
   const c = w.category;
   const sold = isSold(w, useSold());
   return (
     <Link to="/works/$slug" params={{ slug: w.slug }} className="group block">
-      <img src={w.image} alt={w.title} width={w.w} height={w.h} loading="lazy"
-        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
+      {c === "Prints" ? (
+        <PrintSheet w={w} lazy className="glass-hover" />
+      ) : (
+        <img src={w.image} alt={w.title} width={w.w} height={w.h} loading="lazy"
+          className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
+      )}
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
         <span className="text-[15px] font-normal group-hover:underline">{w.title}</span>
-        <Label className="gallery-caption">{w.year}{sold ? " · Sold" : ""}{showPrice && !sold && w.price ? ` · ${w.price}` : ""}</Label>
+        <Label className="gallery-caption">{w.year}{sold ? (c === "Prints" ? " · Sold out" : " · Sold") : ""}{(showPrice || c === "Prints") && !sold && w.price ? ` · ${w.price}` : ""}</Label>
       </div>
     </Link>
   );
