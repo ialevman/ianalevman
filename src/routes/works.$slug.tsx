@@ -63,7 +63,7 @@ function WorkPage() {
   // Video works: the action button sits level with the bottom of the player.
   const wide = work.category === "Video";
   return (
-    <div className="gallery-lettering mx-auto grid max-w-6xl gap-10 px-5 pt-10 md:grid-cols-[1.6fr_1fr]">
+    <div className="gallery-lettering mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-10 md:grid-cols-[1.6fr_1fr] md:pb-12">
       <div className="grid gap-10 self-start">
         {work.privateVideo ? (
           <PrivateVideo slug={work.slug} title={work.title} poster={work.image} w={work.w} h={work.h} />
