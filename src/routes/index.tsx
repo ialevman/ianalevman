@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { works, CATEGORIES, SERIES, type Category } from "@/data/works";
-import { CollectorsSignup } from "@/components/site-chrome";
+import { CollectorsSignup, StickyBar } from "@/components/site-chrome";
 import { WorkTile, SeriesCard } from "@/components/work-tile";
 import { HeroVideo } from "@/components/hero-video";
 import { canonical, keywordsMeta, siteLd } from "@/lib/seo";
@@ -45,7 +45,7 @@ function Index() {
       </p>
 
       <section data-artworks-start className="gallery-lettering mt-20">
-        <div className="artworks-header sticky top-0 z-40 bg-background">
+        <StickyBar className="artworks-header">
         <div className="mx-auto max-w-6xl px-5 py-4 md:py-5">
         <h1 className="page-title text-[40px] md:text-[64px]">Artworks</h1>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-0">
@@ -57,7 +57,7 @@ function Index() {
           </div>
         </div>
         </div>
-        </div>
+        </StickyBar>
 
         {/* Even two-column grid, grouped by medium: video first, then works on paper. */}
         <div className="mx-auto mt-12 max-w-6xl px-5">
