@@ -6,6 +6,7 @@ import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
+import { useSold, isForSale } from "@/lib/sold";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/works/$slug")({
@@ -43,6 +44,7 @@ function WorkPage() {
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
   const series = SERIES.find((s) => s.slug === work.series);
+  const forSale = isForSale(work, useSold());
   // Video works: the action button sits level with the bottom of the player.
   const wide = work.category === "Video";
   return (
@@ -83,7 +85,7 @@ function WorkPage() {
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
             <AcquireSheet work={work} />
-          ) : work.available ? (
+          ) : forSale ? (
             <>
               <p className="text-xl font-medium">{work.price}</p>
               <p className="ui-control mb-5 mt-1 opacity-70">Delivery included</p>

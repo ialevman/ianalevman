@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { works } from "@/data/works";
+import { soldSlugsFromStripe } from "@/lib/sold";
 
 /**
  * Stripe Checkout (embedded payment form, ui_mode "form") for works that are for sale.
@@ -45,6 +46,8 @@ export const startCheckout = createServerFn({ method: "POST" })
     const euros = work ? Number(work.price.replace(/[^\d]/g, "")) : 0;
     if (!work || !work.available || work.onRequest || !euros) return { ok: false as const, error: "not-for-sale" };
     if (!/^https?:\/\/[^/\s]+$/.test(data.origin)) return { ok: false as const, error: "bad-origin" };
+    // Never sell the same original twice.
+    if ((await soldSlugsFromStripe(true)).includes(work.slug)) return { ok: false as const, error: "sold" };
 
     const p = new URLSearchParams();
     p.set("mode", "payment");

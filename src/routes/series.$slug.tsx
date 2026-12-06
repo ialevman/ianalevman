@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { ARTIST, SERIES, seriesWorks, works } from "@/data/works";
 import { PinnedHeading } from "@/components/site-chrome";
 import { WorkTile } from "@/components/work-tile";
+import { useSold, isForSale, soldLast } from "@/lib/sold";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
@@ -37,8 +38,9 @@ export const Route = createFileRoute("/series/$slug")({
 function SeriesPage() {
   const { series } = Route.useLoaderData();
   const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const sold = useSold();
   const all = seriesWorks(series.slug);
-  const items = onlyAvailable ? all.filter((w) => w.available && !w.onRequest) : all;
+  const items = onlyAvailable ? all.filter((w) => isForSale(w, sold)) : soldLast(all, sold);
   return (
     <section data-artworks-start className="gallery-lettering mt-12 pb-16">
       <PinnedHeading title={series.title} />
