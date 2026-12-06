@@ -1,17 +1,12 @@
+import { deliverForm } from "@/lib/forms";
+
 /**
- * Site forms reach the artist's inbox via FormSubmit (no account or key needed).
+ * Site forms reach the artist's inbox through her own Google Apps Script (see lib/forms.ts).
  * Every subject starts with "[ianalevman.com]" so a daily digest can find these emails.
- * The very first submission triggers a one-time activation email to the inbox.
  */
 export const INBOX = "info@noit.ee";
 
 export type FormKind = "Collectors' list" | "Artwork enquiry" | "Purchase request" | "Contact";
-
-/**
- * Web3Forms access key (public by design; get one free at web3forms.com with the inbox address).
- * When set, Web3Forms is used; otherwise FormSubmit. Either way a request never waits more than 12 s.
- */
-const WEB3FORMS_KEY = import.meta.env['VITE_WEB3FORMS_KEY'] as string | undefined;
 
 export type SendResult = "sent" | "mailto" | false;
 
@@ -46,42 +41,18 @@ function openMail(subject: string, fields: Record<string, string>, page: string)
 }
 
 /**
- * Sends the form to the artist's inbox in the background via FormSubmit (free, no key).
- * `autoresponse` is emailed to the visitor straight away (FormSubmit sends it to the "email" field).
- * The very first submission makes FormSubmit email the inbox an "Activate form" link; until it is clicked,
- * and whenever the service fails, the visitor's mail app opens pre-filled instead, so nothing is lost.
- * A Web3Forms key, if set, takes precedence (no autoresponse there on the free plan).
+ * Sends the form to the artist's inbox in the background (her Apps Script emails info@noit.ee,
+ * logs a row in the sheet and sends the visitor `autoresponse`). If that fails, the visitor's mail
+ * app opens pre-filled instead, so nothing is lost.
  */
 export async function sendForm(kind: FormKind, fields: Record<string, string>, autoresponse?: string): Promise<SendResult> {
   const who = fields['email'] ? ` — ${fields['email']}` : "";
   const subject = `[ianalevman.com] ${kind}${who}`;
   const page = typeof window !== "undefined" ? window.location.href : "";
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 12000);
   try {
-    if (WEB3FORMS_KEY) {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST", signal: ctl.signal,
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject, from_name: "ianalevman.com", form: kind, page, ...fields, ...(fields['email'] ? { replyto: fields['email'] } : {}) }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { success?: string | boolean };
-      if (res.ok && String(data.success) === "true") return "sent";
-    } else {
-      const res = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
-        method: "POST", signal: ctl.signal,
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          ...fields, page,
-          _subject: subject, _template: "table", _captcha: "false",
-          ...(fields['email'] ? { _replyto: fields['email'] } : {}),
-          ...(autoresponse ? { _autoresponse: autoresponse } : {}),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { success?: string | boolean };
-      if (res.ok && String(data.success) === "true") return "sent";
-    }
-  } catch { /* fall through to mail app */ } finally { clearTimeout(timer); }
+    const res = await deliverForm({ data: { kind, subject, page, fields, ...(autoresponse ? { autoresponse } : {}) } });
+    if (res.ok) return "sent";
+  } catch { /* fall through to mail app */ }
   openMail(subject, fields, page);
   return "mailto";
 }
