@@ -21,14 +21,14 @@ const person = {
   birthDate: "1991",
   birthPlace: { "@type": "Place", name: "Artem, Russia" },
   homeLocation: { "@type": "Place", name: "Tallinn, Estonia", address: { "@type": "PostalAddress", addressLocality: "Tallinn", addressCountry: "EE" } },
-  knowsAbout: ["Contemporary art", "Works on paper", "Drawing", "Video art", "Performance"],
+  knowsAbout: ["Contemporary art", "Works on paper", "Drawing", "Colored pencil drawing", "Ink drawing", "Video art", "Video performance", "Performance", "Photography"],
   sameAs: ["https://www.instagram.com/ia_levman"],
 };
 
 export const siteLd = () =>
   ld({
     "@context": "https://schema.org",
-    "@graph": [person, { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: `${ARTIST} — Contemporary Artist`, publisher: { "@id": `${SITE}/#artist` } }],
+    "@graph": [person, { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: `${ARTIST} — Contemporary Artist`, publisher: { "@id": `${SITE}/#artist` }, inLanguage: "en", keywords: SITE_KEYWORDS.join(", ") }],
   });
 
 export function artworkLd(w: Work, forSale: boolean) {
@@ -43,8 +43,43 @@ export function artworkLd(w: Work, forSale: boolean) {
       ? { thumbnailUrl: `${SITE}${w.image}`, uploadDate: `${w.year}-01-01`, description: w.text || `${w.medium}, ${w.year}` }
       : { artMedium: w.medium, artworkSurface: w.medium.split(",")[0], dateCreated: String(w.year), description: w.text || undefined }),
     creator: { "@id": `${SITE}/#artist`, "@type": "Person", name: ARTIST },
+    keywords: workKeywords(w).join(", "),
     ...(forSale && euros > 0
       ? { offers: { "@type": "Offer", price: euros, priceCurrency: "EUR", url: `${SITE}/works/${w.slug}` } }
       : {}),
   });
+}
+
+/**
+ * Search phrases collectors and curators use. Google ignores the keywords meta tag, so the same
+ * words also appear in descriptions and structured data; other engines (Bing, Yandex) still read it.
+ * Keep every phrase true for this artist and these works.
+ */
+export const SITE_KEYWORDS = [
+  "Iana Levman", "contemporary artist", "contemporary artist Estonia", "visual artist", "Estonian artist",
+  "artist in Tallinn", "Tallinn artist", "Baltic contemporary art", "emerging artist", "contemporary art",
+  "original art for sale", "buy original art online", "original drawings for sale", "works on paper",
+  "colored pencil drawing", "ink drawing", "small original artworks", "affordable original art",
+  "art collectors", "art gift", "worldwide art shipping", "certificate of authenticity",
+  "video art", "video performance", "artist film",
+];
+
+export const keywordsMeta = (extra: string[] = []) => ({
+  name: "keywords",
+  content: [...new Set([...extra, ...SITE_KEYWORDS])].join(", "),
+});
+
+export function workKeywords(w: Work): string[] {
+  if (w.category === "Video") return [w.title, `${w.title} ${ARTIST}`, "video art", "video performance", "artist film", "contemporary video art"];
+  const m = w.medium.toLowerCase();
+  return [
+    w.title, `${w.title} ${ARTIST}`, "original drawing", "original work on paper", "one of a kind artwork",
+    ...(m.includes("colored") ? ["colored pencil drawing", "colored pencil art"] : []),
+    ...(m.includes("ink") ? ["ink drawing"] : []),
+    ...(m.includes("watercolor") ? ["watercolor"] : []),
+    ...(m.includes("vintage paper") ? ["drawing on vintage paper"] : []),
+    ...(m.includes("cardboard") ? ["drawing on cardboard"] : []),
+    ...(w.size.includes("29 × 21") ? ["A4 original artwork", "small artwork"] : []),
+    ...(w.text.includes("Saaremaa") || w.text.includes("Kuressaare") ? ["Saaremaa art", "Estonian landscape art"] : []),
+  ];
 }

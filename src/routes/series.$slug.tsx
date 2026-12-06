@@ -6,7 +6,7 @@ import { PinnedHeading } from "@/components/site-chrome";
 import { WorkTile } from "@/components/work-tile";
 import { useSold, isForSale, soldLast } from "@/lib/sold";
 import { track } from "@/lib/analytics";
-import { canonical } from "@/lib/seo";
+import { canonical, keywordsMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
@@ -25,6 +25,7 @@ export const Route = createFileRoute("/series/$slug")({
         { property: "og:title", content: t }, { property: "og:description", content: d },
         { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
         ...(lead ? [{ property: "og:image", content: lead.image }] : []),
+        ...(loaderData ? [keywordsMeta([loaderData.series.title, `${loaderData.series.title} ${ARTIST}`, "art series", "original drawings for sale"])] : []),
       ],
       ...(loaderData ? { links: [canonical(`/series/${loaderData.series.slug}`)] } : {}),
     };
