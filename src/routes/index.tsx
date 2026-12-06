@@ -36,7 +36,7 @@ function Index() {
       {/* Artist's line from the brand bible, set in the bottle lettering. */}
       <figure className="artist-quote mx-auto mt-20 max-w-4xl px-5 text-center md:mt-28">
         <blockquote>
-          <p>“I can belong to my past without belonging to the life I left behind.”</p>
+          <p>“The same place feels different when you’re free to leave.”</p>
         </blockquote>
         <figcaption className="ui-control mt-6">Iana Levman</figcaption>
       </figure>
