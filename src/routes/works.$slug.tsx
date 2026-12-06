@@ -6,6 +6,7 @@ import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/works/$slug")({
   loader: ({ params }) => {
@@ -35,6 +36,12 @@ export const Route = createFileRoute("/works/$slug")({
 
 function WorkPage() {
   const { work } = Route.useLoaderData();
+  // Back from Stripe after a successful payment.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("paid") !== "1") return;
+    toast("Thank you! Your payment went through. I'll email you within a day about packing and delivery.", { duration: 10000 });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
   const series = SERIES.find((s) => s.slug === work.series);
   // Video works: the action button sits level with the bottom of the player.
   const wide = work.category === "Video";
