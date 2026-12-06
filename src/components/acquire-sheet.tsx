@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import type { Work } from "@/data/works";
@@ -26,7 +27,7 @@ export function AcquireSheet({ work }: { work: Work }) {
         <div className="relative z-10 mt-2 space-y-2 px-0 text-[15px]">
           <p className="text-lg font-medium">{work.price}</p>
           <p className="ui-control opacity-70">{work.medium} · {work.size}</p>
-          <p className="text-sm font-normal text-muted-foreground">Shipping worldwide, insured, quoted separately. Certificate of authenticity included.</p>
+          <p className="text-sm font-normal text-muted-foreground">Free delivery within Estonia, insured shipping worldwide. Certificate of authenticity included. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>
         </div>
         <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
           {work.paymentLink ? (

@@ -294,11 +294,12 @@
 }
 .bottle-label-nav {
   position: absolute; left: 42%; right: 10%; top: 44%; transform: translateY(-50%);
-  display: flex; align-items: center; justify-content: space-evenly; gap: 10px;
+  display: flex; align-items: center; justify-content: space-evenly; gap: clamp(6px, 0.7vw, 10px);
   transition: top 700ms ease-in-out, left 700ms ease-in-out, right 700ms ease-in-out;
 }
 .bottle-label-link {
-  font-family: var(--font-bottle-label); font-weight: 800; font-size: 24px; line-height: 1.2;
+  /* Scales with the label so five items and the icons fit from 768px up. */
+  font-family: var(--font-bottle-label); font-weight: 800; font-size: clamp(14px, 1.65vw, 24px); line-height: 1.2;
   color: var(--bottle-label-ink); letter-spacing: 0; text-transform: uppercase;
   transition: opacity 180ms ease, font-size 700ms ease-in-out, color 700ms ease-in-out; padding: 8px 0;
 }
@@ -506,6 +507,8 @@
 .cv-what { display: block; font-weight: 600; }
 .cv-where { display: block; opacity: 0.8; }
 @media (max-width: 767px) { .cv-row { grid-template-columns: 5rem 1fr; font-size: 16px; } }
+.shipping-row { grid-template-columns: 15rem 1fr; }
+@media (max-width: 767px) { .shipping-row { grid-template-columns: 1fr; gap: 2px; } }
 
 /* ---- About: mirrored portrait pair ---- */
 .about-diptych { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 900px; margin-inline: auto; }
