@@ -5,6 +5,7 @@ import { works, ARTIST, SERIES } from "@/data/works";
 import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ZoomImage } from "@/components/zoom-image";
 
 export const Route = createFileRoute("/works/$slug")({
   loader: ({ params }) => {
@@ -53,10 +54,10 @@ function WorkPage() {
             </span>
           </a>
         ) : (
-          <img src={work.image} alt={work.title} width={work.w} height={work.h} className="fade-in h-auto w-full" />
+          <ZoomImage src={work.image} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
         )}
         {work.extra?.map((p) => (
-          <img key={p.src} src={p.src} alt={p.alt} width={p.w} height={p.h} loading="lazy" className="h-auto w-full" />
+          <ZoomImage key={p.src} src={p.src} alt={p.alt} w={p.w} h={p.h} loading="lazy" className="h-auto w-full" />
         ))}
       </div>
       <aside className={wide ? "flex flex-col items-start" : "md:sticky md:top-10 md:self-start"}>
