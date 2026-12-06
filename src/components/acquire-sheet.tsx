@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { useCanGoBack, useRouter } from "@tanstack/react-router";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import type { Work } from "@/data/works";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,8 @@ export function AcquireSheet({ work }: { work: Work }) {
   const [done, setDone] = useState(false);
   const [canPay, setCanPay] = useState(false);
   const [paying, setPaying] = useState(false);
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   useEffect(() => {
     if (!open || enquiry || !PAYMENTS_LIVE) return;
     checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
@@ -110,7 +113,12 @@ export function AcquireSheet({ work }: { work: Work }) {
                   }, request ? requestReply(work) : enquiryReply(work));
                   setSending(false);
                   if (ok) track("generate_lead", { artwork_id: work.slug, method: ok });
-                  if (ok === "sent") setDone(true);
+                  if (ok === "sent") {
+                    // Thank the visitor, close the panel and take them back to where they were browsing (e.g. Works on Paper).
+                    toast(request ? "Thank you. Your request has reached me. I'll write to you within a day about payment and delivery." : "Thank you. Your message has reached me. I'll reply within a day.", { duration: 8000 });
+                    setOpen(false); reset();
+                    setTimeout(() => { if (canGoBack) router.history.back(); else void router.navigate({ to: "/" }); }, 350);
+                  }
                   else if (ok === "mailto") toast(MAIL_OPENED);
                   else toast(SEND_FAILED);
                 }}>

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { works, CATEGORIES, SERIES, type Category } from "@/data/works";
 import { CollectorsSignup, StickyBar } from "@/components/site-chrome";
@@ -21,13 +20,19 @@ export const Route = createFileRoute("/")({
     links: [canonical("/")],
     scripts: [siteLd()],
   }),
+  // The chosen tab lives in the address, so coming back from a work (or after a request) keeps it.
+  validateSearch: (s: Record<string, unknown>): { tab?: Category } =>
+    (CATEGORIES as readonly string[]).includes(String(s.tab)) ? { tab: s.tab as Category } : {},
   component: Index,
 });
 
 type Tab = "All" | Category;
 
 function Index() {
-  const [tab, setTab] = useState<Tab>("All");
+  const { tab: chosen } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const tab: Tab = chosen ?? "All";
+  const setTab = (t: Tab) => navigate({ search: t === "All" ? {} : { tab: t }, replace: true, resetScroll: false });
   const list = works.filter((w) => tab === "All" || w.category === tab);
 
   return (
