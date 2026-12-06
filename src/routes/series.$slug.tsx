@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { ARTIST, SERIES, seriesWorks, works } from "@/data/works";
 import { PinnedHeading } from "@/components/site-chrome";
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
   loader: ({ params }) => {
+    // The series was first published as "Cupboard"; keep old links working.
+    if (params.slug === "cupboard") throw redirect({ to: "/series/$slug", params: { slug: "cardboard" }, statusCode: 301 });
     const series = SERIES.find((s) => s.slug === params.slug);
     if (!series) throw notFound();
     return { series };
