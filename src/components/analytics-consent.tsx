@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "@tanstack/react-router";
-import { GA_ID, getConsent, initAnalytics, setConsent, trackPageView } from "@/lib/analytics";
+import { GA_ID, getConsent, initAnalytics, setConsent } from "@/lib/analytics";
 
-/** Page views on every route change, plus a small consent bar until the visitor decides. */
+/** A small consent bar until the visitor decides. GA itself counts page views, route changes included. */
 export function AnalyticsConsent() {
-  const pathname = useLocation({ select: (l) => l.pathname });
   const [ask, setAsk] = useState(false);
 
   useEffect(() => { initAnalytics(); setAsk(!!GA_ID && getConsent() === null); }, []);
-  // A short delay so the new page's <title> is in place before the page view is sent.
-  useEffect(() => {
-    if (!GA_ID) return;
-    const t = setTimeout(() => trackPageView(pathname), 400);
-    return () => clearTimeout(t);
-  }, [pathname]);
 
   if (!ask) return null;
   return (

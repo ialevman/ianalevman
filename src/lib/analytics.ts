@@ -27,8 +27,9 @@ function load() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer!.push(arguments); } as Gtag;
   window.gtag("js", new Date());
-  // Page views are sent by trackPageView on every route change (single-page site).
-  window.gtag("config", GA_ID, { send_page_view: false });
+  // GA counts page views itself (enhanced measurement: page load and history changes), so the site sends none:
+  // sending them too would count every view twice.
+  window.gtag("config", GA_ID);
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
@@ -51,10 +52,6 @@ export function track(name: string, params: Record<string, unknown> = {}) {
   if (consent === "denied") return;
   if (consent === "granted" && loaded && window.gtag) window.gtag("event", name, params);
   else queue.push([name, params]);
-}
-
-export function trackPageView(path: string) {
-  track("page_view", { page_path: path, page_location: window.location.href, page_title: document.title });
 }
 
 /** purchase fires once per Stripe session, even if the thank-you page is reloaded. */
