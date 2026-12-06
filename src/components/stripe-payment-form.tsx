@@ -27,11 +27,11 @@ const appearance = {
 /* Minimal shape of the Stripe.js Checkout Form SDK used here. */
 type FormEl = { mount: (el: HTMLElement) => void; unmount?: () => void; destroy?: () => void; on: (ev: "confirm", cb: (e: unknown) => void) => void };
 type CheckoutSdk = {
-  createForm: (o: { layout: "expanded" }) => FormEl;
+  createForm: (o: { layout: "expanded"; expressCheckout?: { paymentMethods?: { applePay?: "auto" | "always"; googlePay?: "auto" | "always" } } }) => FormEl;
   loadActions: () => Promise<{ type: "success"; actions: { confirm: (o: { formConfirmEvent: unknown }) => Promise<unknown> } } | { type: string }>;
 };
 type StripeJs = { initCheckoutFormSdk: (o: { clientSecret: Promise<string>; appearance: unknown }) => CheckoutSdk };
-declare global { interface Window { Stripe?: (key: string) => StripeJs } }
+declare global { interface Window { Stripe?: (key: string, options?: { locale?: string }) => StripeJs } }
 
 /** Stripe.js must come from js.stripe.com (never bundled); the root layout loads it, this is a fallback. */
 function loadStripeJs(): Promise<NonNullable<Window["Stripe"]>> {
@@ -60,7 +60,8 @@ export function StripePaymentForm({ slug, onFail }: { slug: string; onFail: () =
       try {
         if (!STRIPE_PUBLISHABLE_KEY) throw new Error("No publishable key");
         const Stripe = await loadStripeJs();
-        const stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+        // English like the rest of the site (otherwise Stripe follows the browser language).
+        const stripe = Stripe(STRIPE_PUBLISHABLE_KEY, { locale: "en" });
         const clientSecret = startCheckout({ data: { slug, origin: window.location.origin } }).then((r) => {
           if (!r.ok) throw new Error(r.error);
           return r.clientSecret;
@@ -68,7 +69,8 @@ export function StripePaymentForm({ slug, onFail }: { slug: string; onFail: () =
         const checkout = stripe.initCheckoutFormSdk({ clientSecret, appearance });
         await clientSecret;
         if (cancelled || !box.current) return;
-        form = checkout.createForm({ layout: "expanded" });
+        // Apple Pay / Google Pay as buttons at the top of the form, before the card fields.
+        form = checkout.createForm({ layout: "expanded", expressCheckout: { paymentMethods: { applePay: "always", googlePay: "always" } } });
         form.mount(box.current);
         setLoading(false);
         const res = await checkout.loadActions();
