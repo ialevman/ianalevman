@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { PinnedHeading } from "@/components/site-chrome";
 
 const DESCRIPTION =
@@ -84,7 +84,7 @@ function Shipping() {
 
         <p className="mt-12 text-lg">
           Questions about a particular work or delivery to your country?{" "}
-          <Link to="/contact" className="underline underline-offset-4">Write to me</Link>.
+          <a href="mailto:ialevman@gmail.com?subject=Shipping%20question" className="underline underline-offset-4">Write to me</a>.
         </p>
       </div>
     </section>
