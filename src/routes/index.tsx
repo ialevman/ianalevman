@@ -24,8 +24,7 @@ type Tab = "All" | Category;
 
 function Index() {
   const [tab, setTab] = useState<Tab>("All");
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
-  const list = works.filter((w) => (tab === "All" || w.category === tab) && (!onlyAvailable || w.available));
+  const list = works.filter((w) => tab === "All" || w.category === tab);
 
   return (
     <div>
@@ -49,10 +48,6 @@ function Index() {
                 className={`ui-control h-auto min-h-11 whitespace-normal p-0 ${tab === t ? "underline decoration-1 underline-offset-[6px]" : "opacity-60 hover:opacity-100"}`}>{t}</Button>
             ))}
           </div>
-          <label className="ui-control flex min-h-11 cursor-pointer items-center gap-2">
-            <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className="size-4 shrink-0 accent-[color:var(--foreground)]" />
-            Available works
-          </label>
         </div>
         </div>
         </div>
@@ -72,7 +67,7 @@ function Index() {
                   {series.map(({ sr, members }) => (
                     <SeriesCard key={sr.slug} series={sr} count={members.length} lead={works.find((w) => w.slug === sr.lead) ?? members[0]!} />
                   ))}
-                  {items.map((w) => <WorkTile key={w.slug} w={w} showPrice={onlyAvailable} />)}
+                  {items.map((w) => <WorkTile key={w.slug} w={w} />)}
                 </div>
               </div>
             );
