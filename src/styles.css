@@ -511,13 +511,19 @@
 .series-card {
   position: relative; display: grid; gap: 24px; align-items: center; overflow: hidden;
   padding: 20px; border: 1px solid var(--ruling); border-radius: 0;
-  background: #eef1f4;
+  background: #fff;
+  transition: background-color 300ms ease, box-shadow 300ms ease;
 }
+/* White at rest; on hover the pale blue carpet surfaces and the block lifts slightly. */
+.series-card:hover, .series-card:focus-visible {
+  background: #eef1f4; box-shadow: 0 10px 28px -14px rgba(28, 45, 70, 0.35);
+}
+.series-card:hover .series-card-carpet, .series-card:focus-visible .series-card-carpet { opacity: 0.07; }
 @media (min-width: 768px) { .series-card { grid-template-columns: minmax(0, 360px) 1fr; gap: 48px; padding: 32px; } }
 .series-card-carpet {
   position: absolute; inset: 0; pointer-events: none;
   background: url("/media/carpet-a.webp") center / cover no-repeat;
-  opacity: 0.07; filter: grayscale(1) blur(1.5px); mix-blend-mode: multiply;
+  opacity: 0; transition: opacity 300ms ease; filter: grayscale(1) blur(1.5px); mix-blend-mode: multiply;
 }
 .series-statement p + p { margin-top: 1em; }
 .artist-quote p {
