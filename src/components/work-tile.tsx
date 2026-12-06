@@ -29,7 +29,7 @@ export function SeriesCard({ series, lead, count }: { series: Series; lead: Work
         <p className="ui-control opacity-70">Series · {series.years} · {count} works</p>
         <h3 className="page-title mt-3 text-[26px] group-hover:underline md:text-[32px]">{series.title}</h3>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed">{series.statement[0]}</p>
-        <span className="ui-control mt-6 inline-block">View the series →</span>
+        <span className="series-more ui-control mt-6 inline-flex items-center gap-2"><span className="series-more-text">View the series</span><span aria-hidden className="series-more-arrow">→</span></span>
       </div>
     </Link>
   );
