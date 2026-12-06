@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PRESS } from "@/data/press";
 import { PinnedHeading } from "@/components/site-chrome";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/press")({
   head: () => ({ meta: [
     { title: "Press — Iana Levman" },
-    { name: "description", content: "Press and publications about the work of artist Iana Levman." },
+    { name: "description", content: "Press and publications about contemporary artist Iana Levman (Tallinn, Estonia)." },
     { property: "og:title", content: "Press — Iana Levman" },
-    { property: "og:description", content: "Press and publications about the work of artist Iana Levman." },
+    { property: "og:description", content: "Press and publications about contemporary artist Iana Levman (Tallinn, Estonia)." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
-  ] }),
+  ], links: [canonical("/press")] }),
   component: Press,
 });
 

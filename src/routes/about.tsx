@@ -1,16 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Carpet, PinnedHeading } from "@/components/site-chrome";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Iana Levman" },
-      { name: "description", content: "Iana Levman, artist working across drawing, photography and video. Tallinn, Estonia." },
-      { property: "og:title", content: "About — Iana Levman" },
-      { property: "og:description", content: "Iana Levman, artist working across drawing, photography and video. Tallinn, Estonia." },
+      { title: "About Iana Levman — Contemporary Visual Artist, Tallinn" },
+      { name: "description", content: "About Iana Levman, a contemporary visual artist in Tallinn, Estonia, working across drawing, photography and video." },
+      { property: "og:title", content: "About Iana Levman — Contemporary Visual Artist, Tallinn" },
+      { property: "og:description", content: "About Iana Levman, a contemporary visual artist in Tallinn, Estonia, working across drawing, photography and video." },
       { property: "og:type", content: "profile" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [canonical("/about")],
   }),
   component: About,
 });

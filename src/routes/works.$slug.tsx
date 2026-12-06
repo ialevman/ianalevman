@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
 import { useSold, isForSale } from "@/lib/sold";
 import { track, trackPurchaseOnce } from "@/lib/analytics";
+import { artworkLd, canonical } from "@/lib/seo";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/works/$slug")({
@@ -17,14 +18,15 @@ export const Route = createFileRoute("/works/$slug")({
     return { work };
   },
   head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.work.title} (${loaderData.work.year}) — ${ARTIST}` : "Work not found";
-    const d = loaderData ? [loaderData.work.medium, loaderData.work.size, loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") : "This work could not be found.";
+    const t = loaderData ? `${loaderData.work.title} (${loaderData.work.year}) — ${loaderData.work.category === "Video" ? "video" : "work on paper"} by ${ARTIST}, contemporary artist` : "Work not found";
+    const d = loaderData ? [loaderData.work.medium, loaderData.work.size, loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") + ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.` : "This work could not be found.";
     return {
       meta: [
         { title: t }, { name: "description", content: d },
         { property: "og:title", content: t }, { property: "og:description", content: d },
         { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" },
       ],
+      ...(loaderData ? { links: [canonical(`/works/${loaderData.work.slug}`)], scripts: [artworkLd(loaderData.work, loaderData.work.available && !loaderData.work.onRequest)] } : {}),
     };
   },
   notFoundComponent: () => (
