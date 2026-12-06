@@ -1,5 +1,5 @@
 import { useLocation } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ARTIST } from "@/data/works";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,21 @@ export function Carpet({ className = "", opacity = 0.05 }: { className?: string;
 /**
  * Page title that pins to the top like "Artworks". Put it first inside an element marked `data-artworks-start`:
  * when that element reaches the bottle's lower edge the bottle hides and this heading takes the top edge.
+ * Once stuck, its background reaches up past the screen edge (.pinned-heading), so text scrolling
+ * underneath never shows above it, also while a phone browser's address bar moves.
  */
 export function PinnedHeading({ title, width = "max-w-6xl" }: { title: string; width?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const update = () => setStuck(!!ref.current && window.scrollY > 0 && ref.current.getBoundingClientRect().top <= 1);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, []);
   return (
-    <div className="sticky top-0 z-40 bg-background">
+    <div ref={ref} data-stuck={stuck} className="pinned-heading sticky top-0 z-40 bg-background">
       <h1 className={`page-title mx-auto ${width} px-5 py-4 text-[40px] md:py-5 md:text-[64px]`}>{title}</h1>
     </div>
   );

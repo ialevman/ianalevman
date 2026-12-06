@@ -243,6 +243,7 @@
 }
 /* Page titles: heavy, uppercase, tightly tracked. */
 .page-title { font-family: var(--font-ui); font-weight: 800; text-transform: uppercase; letter-spacing: -0.035em; line-height: 0.95; }
+.pinned-heading[data-stuck="true"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--background); pointer-events: none; }
 /* Small uppercase controls: tabs, filters, commands. */
 .ui-control { font-family: var(--font-ui); font-weight: 400; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Primary command button: outlined in the notebook ink, fills on hover. */
