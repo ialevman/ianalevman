@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTr
 import type { Work } from "@/data/works";
 import { Button } from "@/components/ui/button";
 import { sendForm, SEND_FAILED, MAIL_OPENED } from "@/lib/send-form";
-import { checkoutEnabled, startCheckout, ZONES, type ShippingZone } from "@/lib/checkout";
+import { checkoutEnabled, startCheckout } from "@/lib/checkout";
 const bottle = { url: "/media/acquire-whole-bottle.webp" };
 
 /**
@@ -19,17 +19,15 @@ export function AcquireSheet({ work }: { work: Work }) {
   const [sending, setSending] = useState(false);
   // Card payment via Stripe, available once the Stripe key is set on the server.
   const [canPay, setCanPay] = useState(false);
-  const [zone, setZone] = useState<ShippingZone | "">("");
   const [paying, setPaying] = useState(false);
   useEffect(() => {
     if (!open || enquiry || work.paymentLink) return;
     checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
   }, [open, enquiry, work.paymentLink]);
   const pay = async () => {
-    if (!zone) return;
     setPaying(true);
     try {
-      const r = await startCheckout({ data: { slug: work.slug, zone, origin: window.location.origin } });
+      const r = await startCheckout({ data: { slug: work.slug, origin: window.location.origin } });
       if (r.ok) { window.location.href = r.url; return; }
       toast("Payment couldn't start. Please try again, or ask about this work below.");
     } catch { toast("Payment couldn't start. Please try again, or ask about this work below."); }
@@ -55,27 +53,14 @@ export function AcquireSheet({ work }: { work: Work }) {
         <div className="relative z-10 mt-2 space-y-2 px-0 text-[15px]">
           {!enquiry && <p className="text-lg font-medium">{work.price}</p>}
           <p className="ui-control opacity-70">{[work.medium, work.size, work.duration].filter(Boolean).join(" · ")}</p>
-          {!enquiry && <p className="text-sm font-normal text-muted-foreground">Free delivery within Estonia, insured shipping worldwide. Certificate of authenticity included. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>}
+          {!enquiry && <p className="text-sm font-normal text-muted-foreground">Price includes insured delivery anywhere in the world and a certificate of authenticity. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>}
         </div>
         {!enquiry && (
           <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
             {work.paymentLink ? (
               <Button asChild variant="default" className="purchase-action purchase-primary"><a href={work.paymentLink} target="_blank" rel="noreferrer">Buy now</a></Button>
             ) : canPay ? (
-              <fieldset className="flex flex-col gap-2">
-                <legend className="ui-control mb-2 opacity-70">Deliver to</legend>
-                {(Object.keys(ZONES) as ShippingZone[]).map((z) => (
-                  <label key={z} className="flex cursor-pointer items-center gap-3 text-[15px]">
-                    <input type="radio" name="zone" value={z} checked={zone === z} onChange={() => setZone(z)} className="size-4 accent-[color:var(--action-ink)]" />
-                    <span>{ZONES[z].label}</span>
-                    <span className="ml-auto opacity-70">{ZONES[z].amount ? `+ €${ZONES[z].amount}` : "free"}</span>
-                  </label>
-                ))}
-                <p className="text-sm text-muted-foreground">Outside the EU, import duties are set by your country and paid on delivery.</p>
-                <Button variant="default" onClick={pay} disabled={!zone || paying} className="purchase-action purchase-primary mt-2">
-                  {paying ? "Opening payment…" : zone ? `Buy now · €${Number(work.price.replace(/[^\d]/g, "")) + ZONES[zone].amount}` : "Choose delivery to buy"}
-                </Button>
-              </fieldset>
+              <Button variant="default" onClick={pay} disabled={paying} className="purchase-action purchase-primary">{paying ? "Opening payment…" : "Buy now"}</Button>
             ) : (
               <Button disabled variant="default" className="purchase-action purchase-primary" title="Payment link not set up yet">Buy now · coming soon</Button>
             )}

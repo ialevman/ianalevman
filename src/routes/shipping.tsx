@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PinnedHeading } from "@/components/site-chrome";
 
 const DESCRIPTION =
-  "Shipping and documents for artworks by Iana Levman: free delivery within Estonia, insured worldwide shipping, certificate of authenticity with every work.";
+  "Shipping and documents for artworks by Iana Levman: insured delivery worldwide included in every price, certificate of authenticity with every work.";
 
 export const Route = createFileRoute("/shipping")({
   head: () => ({ meta: [
@@ -16,11 +16,11 @@ export const Route = createFileRoute("/shipping")({
   component: Shipping,
 });
 
-/** Approximate rates for one work on paper (29 × 21 cm) sent flat with DPD; paintings are quoted per work. */
+/** Delivery is included in every price; only the carrier and the time differ by destination. */
 const RATES = [
-  { where: "Estonia", cost: "Free", how: "DPD parcel locker or courier to your door", time: "1–2 working days" },
-  { where: "European Union", cost: "€40", how: "DPD parcel locker or courier", time: "3–7 working days" },
-  { where: "Rest of the world", cost: "€45", how: "Tracked parcel with Omniva or DHL", time: "5–14 working days" },
+  { where: "Estonia", how: "DPD parcel locker or courier to your door", time: "1–2 working days" },
+  { where: "European Union", how: "DPD or DHL, tracked", time: "3–7 working days" },
+  { where: "Rest of the world", how: "Omniva or DHL, tracked", time: "5–14 working days" },
 ];
 
 const DOCUMENTS = [
@@ -35,31 +35,28 @@ function Shipping() {
       <PinnedHeading title="Shipping" width="max-w-4xl" />
       <div className="mx-auto max-w-4xl px-5">
         <p className="mt-6 max-w-2xl text-lg leading-relaxed">
-          I live and work in Tallinn, Estonia, and send works all over the world. Delivery within Estonia is free.
-          Every work is packed by hand, insured for its full value and sent with tracking.
+          I live and work in Tallinn, Estonia, and send works all over the world. Delivery is already included in
+          every price, wherever you are. Every work is packed by hand, insured for its full value and sent with tracking.
         </p>
 
-        <h2 className="cv-heading">Delivery costs</h2>
+        <h2 className="cv-heading">Delivery</h2>
         <ul className="cv-rows">
           {RATES.map((r) => (
             <li key={r.where} className="cv-row shipping-row">
               <span className="cv-what">{r.where}</span>
               <span>
-                <span className="cv-what">{r.cost}</span>
+                <span className="cv-what">Included</span>
                 <span className="cv-where">{r.how} · {r.time}</span>
               </span>
             </li>
           ))}
         </ul>
         <p className="mt-5 max-w-2xl text-base leading-relaxed opacity-80">
-          Prices are for one work on paper. Several works travel together in one parcel for a single price. Paintings
-          are shipped in a rigid box and quoted individually. You will know the exact cost before you pay.
+          Buying several works? They travel together in one parcel.
         </p>
-
         <h2 className="cv-heading">Packing and dispatch</h2>
         <p className="max-w-2xl text-lg leading-relaxed">
-          Works on paper travel flat, in a protective sleeve between rigid boards. Paintings are wrapped, given corner
-          protectors and boxed. Works leave the studio within 3–5 working days after payment, and you receive a tracking
+          Works on paper travel flat, in a protective sleeve between rigid boards. Works leave the studio within 3–5 working days after payment, and you receive a tracking
           number the same day.
         </p>
 

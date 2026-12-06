@@ -85,7 +85,8 @@ function WorkPage() {
             <AcquireSheet work={work} />
           ) : work.available ? (
             <>
-              <p className="mb-5 text-xl font-medium">{work.price}</p>
+              <p className="text-xl font-medium">{work.price}</p>
+              <p className="ui-control mb-5 mt-1 opacity-70">Delivery included</p>
               <AcquireSheet work={work} />
             </>
           ) : (
