@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PinnedHeading } from "@/components/site-chrome";
+import { canonical } from "@/lib/seo";
 
 const DESCRIPTION =
   "Shipping and documents for artworks by Iana Levman: insured delivery worldwide included in every price, certificate of authenticity with every work.";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/shipping")({
     { property: "og:description", content: DESCRIPTION },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
-  ] }),
+  ], links: [canonical("/shipping")] }),
   component: Shipping,
 });
 

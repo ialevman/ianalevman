@@ -1,15 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PinnedHeading } from "@/components/site-chrome";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/cv")({
   head: () => ({ meta: [
-    { title: "CV — Iana Levman" },
-    { name: "description", content: "Curriculum vitae of artist Iana Levman, Tallinn, Estonia." },
-    { property: "og:title", content: "CV — Iana Levman" },
-    { property: "og:description", content: "Curriculum vitae of artist Iana Levman, Tallinn, Estonia." },
+    { title: "CV — Iana Levman, Contemporary Artist (Estonia)" },
+    { name: "description", content: "CV of Iana Levman, contemporary visual artist based in Tallinn, Estonia: exhibitions, education and projects." },
+    { property: "og:title", content: "CV — Iana Levman, Contemporary Artist (Estonia)" },
+    { property: "og:description", content: "CV of Iana Levman, contemporary visual artist based in Tallinn, Estonia: exhibitions, education and projects." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
-  ] }),
+  ], links: [canonical("/cv")] }),
   component: CV,
 });
 

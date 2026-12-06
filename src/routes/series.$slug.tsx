@@ -6,6 +6,7 @@ import { PinnedHeading } from "@/components/site-chrome";
 import { WorkTile } from "@/components/work-tile";
 import { useSold, isForSale, soldLast } from "@/lib/sold";
 import { track } from "@/lib/analytics";
+import { canonical } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/series/$slug")({
     return { series };
   },
   head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.series.title} — series by ${ARTIST}` : "Series not found";
+    const t = loaderData ? `${loaderData.series.title} — series by ${ARTIST}, contemporary artist` : "Series not found";
     const d = loaderData ? `${loaderData.series.years}, ${loaderData.series.medium}. ${loaderData.series.statement[0]}` : "This series could not be found.";
     const lead = loaderData ? works.find((w) => w.slug === loaderData.series.lead) : undefined;
     return {
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/series/$slug")({
         { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
         ...(lead ? [{ property: "og:image", content: lead.image }] : []),
       ],
+      ...(loaderData ? { links: [canonical(`/series/${loaderData.series.slug}`)] } : {}),
     };
   },
   notFoundComponent: () => (
