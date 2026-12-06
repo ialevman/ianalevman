@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import type { Work } from "@/data/works";
 import { Button } from "@/components/ui/button";
 import { sendForm, SEND_FAILED, MAIL_OPENED } from "@/lib/send-form";
+import { checkoutEnabled, startCheckout } from "@/lib/checkout";
 const bottle = { url: "/media/acquire-whole-bottle.webp" };
 
 /** Automatic reply the buyer receives by email right after sending a purchase request. */
@@ -24,13 +25,28 @@ function enquiryReply(work: Work) {
 /**
  * Side panel for a work. For sale: a purchase request that emails the artist (the buyer gets an automatic reply
  * and payment details follow by email). On request (video): a question form.
- * Card payment (src/lib/checkout.ts) is ready but not shown for now.
+ * When the Stripe key is set on the server, a card "Buy now" appears above the request form.
  */
 export function AcquireSheet({ work }: { work: Work }) {
   const enquiry = !!work.onRequest;
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
+  const [canPay, setCanPay] = useState(false);
+  const [paying, setPaying] = useState(false);
+  useEffect(() => {
+    if (!open || enquiry) return;
+    checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
+  }, [open, enquiry]);
+  const pay = async () => {
+    setPaying(true);
+    try {
+      const r = await startCheckout({ data: { slug: work.slug, origin: window.location.origin } });
+      if (r.ok) { window.location.href = r.url; return; }
+    } catch { /* shown below */ }
+    toast("Card payment couldn't start. Please send a request below instead.");
+    setPaying(false);
+  };
   const field = "border-b border-[color:var(--ruling)] bg-transparent py-2 text-[15px] outline-none focus:border-[color:var(--action-ink)]";
 
   return (
@@ -55,6 +71,13 @@ export function AcquireSheet({ work }: { work: Work }) {
           <p className="ui-control opacity-70">{[work.medium, work.size, work.duration].filter(Boolean).join(" · ")}</p>
           {!enquiry && <p className="text-sm font-normal text-muted-foreground">Price includes insured delivery anywhere in the world and a certificate of authenticity. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>}
         </div>
+
+        {canPay && !done && (
+          <div className="relative z-10 mt-6 flex flex-col gap-3">
+            <Button variant="default" onClick={pay} disabled={paying} className="purchase-action purchase-primary">{paying ? "Opening payment…" : "Buy now"}</Button>
+            <p className="ui-control text-center opacity-60">or request payment details by email</p>
+          </div>
+        )}
 
         {done ? (
           <div className="relative z-10 mt-8 space-y-3" role="status">
@@ -81,7 +104,7 @@ export function AcquireSheet({ work }: { work: Work }) {
             }}>
             {!enquiry && (
               <p className="text-[15px] leading-relaxed">
-                Leave your details and your request will come to me by email. I'll reply within an hour with the payment details.
+                {canPay ? "Prefer a bank transfer? " : ""}Leave your details and your request will come to me by email. I'll reply within an hour with the payment details.
               </p>
             )}
             <label className="flex flex-col gap-1">
@@ -102,7 +125,7 @@ export function AcquireSheet({ work }: { work: Work }) {
               <span className="ui-control opacity-70">{enquiry ? "Question" : "Message (optional)"}</span>
               <textarea name="message" rows={3} required={enquiry} className="rounded-[3px] border border-[color:var(--ruling)] bg-transparent p-2 text-[15px] focus:outline-[color:var(--action-ink)]" />
             </label>
-            <Button type="submit" variant="default" disabled={sending} className={enquiry ? "ui-button self-start" : "purchase-action purchase-primary"}>
+            <Button type="submit" variant="default" disabled={sending} className={enquiry ? "ui-button self-start" : canPay ? "purchase-action purchase-secondary" : "purchase-action purchase-primary"}>
               {sending ? "Sending…" : enquiry ? "Send" : "Send request"}
             </Button>
           </form>
