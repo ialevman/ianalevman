@@ -19,9 +19,8 @@ export const Route = createFileRoute("/shipping")({
 /** Approximate rates for one work on paper (29 × 21 cm) sent flat with DPD; paintings are quoted per work. */
 const RATES = [
   { where: "Estonia", cost: "Free", how: "DPD parcel locker or courier to your door", time: "1–2 working days" },
-  { where: "Latvia, Lithuania", cost: "€15", how: "DPD parcel locker or courier", time: "2–4 working days" },
   { where: "European Union", cost: "€40", how: "DPD parcel locker or courier", time: "3–7 working days" },
-  { where: "UK, USA and worldwide", cost: "On request", how: "Omniva or DHL Express, chosen for your country", time: "5–14 working days" },
+  { where: "Rest of the world", cost: "€45", how: "Tracked parcel with Omniva or DHL", time: "5–14 working days" },
 ];
 
 const DOCUMENTS = [

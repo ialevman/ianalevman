@@ -19,14 +19,14 @@ export function AcquireSheet({ work }: { work: Work }) {
   const [sending, setSending] = useState(false);
   // Card payment via Stripe, available once the Stripe key is set on the server.
   const [canPay, setCanPay] = useState(false);
-  const [zone, setZone] = useState<ShippingZone | "WORLD" | "">("");
+  const [zone, setZone] = useState<ShippingZone | "">("");
   const [paying, setPaying] = useState(false);
   useEffect(() => {
     if (!open || enquiry || work.paymentLink) return;
     checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
   }, [open, enquiry, work.paymentLink]);
   const pay = async () => {
-    if (!zone || zone === "WORLD") return;
+    if (!zone) return;
     setPaying(true);
     try {
       const r = await startCheckout({ data: { slug: work.slug, zone, origin: window.location.origin } });
@@ -71,18 +71,10 @@ export function AcquireSheet({ work }: { work: Work }) {
                     <span className="ml-auto opacity-70">{ZONES[z].amount ? `+ €${ZONES[z].amount}` : "free"}</span>
                   </label>
                 ))}
-                <label className="flex cursor-pointer items-center gap-3 text-[15px]">
-                  <input type="radio" name="zone" value="WORLD" checked={zone === "WORLD"} onChange={() => { setZone("WORLD"); setAsking(true); }} className="size-4 accent-[color:var(--action-ink)]" />
-                  <span>Outside the EU</span>
-                  <span className="ml-auto opacity-70">quote by email</span>
-                </label>
-                {zone === "WORLD" ? (
-                  <p className="text-sm text-muted-foreground">Write below and I'll send you the delivery cost to your country.</p>
-                ) : (
-                  <Button variant="default" onClick={pay} disabled={!zone || paying} className="purchase-action purchase-primary mt-2">
-                    {paying ? "Opening payment…" : zone ? `Buy now · €${Number(work.price.replace(/[^\d]/g, "")) + ZONES[zone].amount}` : "Choose delivery to buy"}
-                  </Button>
-                )}
+                <p className="text-sm text-muted-foreground">Outside the EU, import duties are set by your country and paid on delivery.</p>
+                <Button variant="default" onClick={pay} disabled={!zone || paying} className="purchase-action purchase-primary mt-2">
+                  {paying ? "Opening payment…" : zone ? `Buy now · €${Number(work.price.replace(/[^\d]/g, "")) + ZONES[zone].amount}` : "Choose delivery to buy"}
+                </Button>
               </fieldset>
             ) : (
               <Button disabled variant="default" className="purchase-action purchase-primary" title="Payment link not set up yet">Buy now · coming soon</Button>

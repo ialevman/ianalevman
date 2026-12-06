@@ -8,16 +8,16 @@ import { works } from "@/data/works";
  * Talks to Stripe's REST API with fetch, so it runs on the Cloudflare Worker without the Node SDK.
  */
 
-export type ShippingZone = "EE" | "LV_LT" | "EU";
+export type ShippingZone = "EE" | "EU" | "WORLD";
 
-/** Delivery for one work on paper, matching the Shipping page. Outside the EU is quoted by email instead. */
+/**
+ * Delivery for one work on paper, matching the Shipping page.
+ * The worldwide rate is an estimate for a tracked parcel with a flat work (Omniva / DHL); import duties are the buyer's.
+ */
 export const ZONES: Record<ShippingZone, { label: string; amount: number; countries: string[] }> = {
   EE: { label: "Estonia", amount: 0, countries: ["EE"] },
-  LV_LT: { label: "Latvia or Lithuania", amount: 15, countries: ["LV", "LT"] },
-  EU: {
-    label: "Other EU country", amount: 40,
-    countries: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"],
-  },
+  EU: { label: "European Union", amount: 40, countries: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"] },
+  WORLD: { label: "Rest of the world", amount: 45, countries: ["AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AR", "AU", "AW", "AX", "AZ", "BA", "BB", "BD", "BF", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BW", "BZ", "CA", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN", "CO", "CR", "CV", "CW", "DJ", "DM", "DO", "DZ", "EC", "EG", "EH", "ER", "ET", "FJ", "FK", "FO", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GT", "GU", "GW", "GY", "HK", "HN", "HT", "ID", "IL", "IM", "IN", "IQ", "IS", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KR", "KW", "KY", "KZ", "LA", "LB", "LC", "LI", "LK", "LR", "LS", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MK", "ML", "MM", "MN", "MO", "MQ", "MR", "MS", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE", "NG", "NI", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PM", "PN", "PR", "PS", "PY", "QA", "RE", "RS", "RW", "SA", "SB", "SC", "SG", "SH", "SJ", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SZ", "TC", "TD", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VN", "VU", "WF", "WS", "YE", "YT", "ZA", "ZM", "ZW"] },
 };
 
 function secretKey(): string | undefined {
