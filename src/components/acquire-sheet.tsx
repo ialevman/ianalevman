@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import type { Work } from "@/data/works";
 import { Button } from "@/components/ui/button";
 import { sendForm, SEND_FAILED, MAIL_OPENED } from "@/lib/send-form";
-import { checkoutEnabled, startCheckout } from "@/lib/checkout";
+import { checkoutEnabled } from "@/lib/checkout";
+import { StripePaymentForm, STRIPE_PUBLISHABLE_KEY } from "@/components/stripe-payment-form";
 const bottle = { url: "/media/acquire-whole-bottle.webp" };
 
 /** Automatic reply the buyer receives by email right after sending a purchase request. */
@@ -35,22 +36,17 @@ export function AcquireSheet({ work }: { work: Work }) {
   const [canPay, setCanPay] = useState(false);
   const [paying, setPaying] = useState(false);
   useEffect(() => {
-    if (!open || enquiry) return;
+    if (!open || enquiry || !STRIPE_PUBLISHABLE_KEY) return;
     checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
   }, [open, enquiry]);
-  const pay = async () => {
-    setPaying(true);
-    try {
-      const r = await startCheckout({ data: { slug: work.slug, origin: window.location.origin } });
-      if (r.ok) { window.location.href = r.url; return; }
-    } catch { /* shown below */ }
-    toast("Card payment couldn't start. Please send a request below instead.");
+  const payFailed = useCallback(() => {
     setPaying(false);
-  };
+    toast("Card payment couldn't start. Please send a request below instead.");
+  }, []);
   const field = "border-b border-[color:var(--ruling)] bg-transparent py-2 text-[15px] outline-none focus:border-[color:var(--action-ink)]";
 
   return (
-    <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setDone(false); }}>
+    <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setDone(false); setPaying(false); } }}>
       <SheetTrigger asChild>
         {enquiry ? (
           <Button variant="lettering" className="ui-button">Ask about this work</Button>
@@ -74,12 +70,21 @@ export function AcquireSheet({ work }: { work: Work }) {
 
         {canPay && !done && (
           <div className="relative z-10 mt-6 flex flex-col gap-3">
-            <Button variant="default" onClick={pay} disabled={paying} className="purchase-action purchase-primary">{paying ? "Opening payment…" : "Buy now"}</Button>
-            <p className="ui-control text-center opacity-60">or request payment details by email</p>
+            {paying ? (
+              <>
+                <StripePaymentForm slug={work.slug} onFail={payFailed} />
+                <button type="button" onClick={() => setPaying(false)} className="ui-control self-start opacity-70 hover:opacity-100">← Back</button>
+              </>
+            ) : (
+              <>
+                <Button variant="default" onClick={() => setPaying(true)} className="purchase-action purchase-primary">Buy now</Button>
+                <p className="ui-control text-center opacity-60">or request payment details by email</p>
+              </>
+            )}
           </div>
         )}
 
-        {done ? (
+        {paying ? null : done ? (
           <div className="relative z-10 mt-8 space-y-3" role="status">
             {enquiry && <p className="text-lg font-medium">Thank you.</p>}
             <p className="text-[15px] leading-relaxed">

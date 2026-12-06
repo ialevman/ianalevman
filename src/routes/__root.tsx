@@ -90,6 +90,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    // Stripe.js straight from Stripe (never bundled), so the payment form and fraud signals work on every page.
+    scripts: [{ src: "https://js.stripe.com/dahlia/stripe.js", async: true }],
     links: [
       {
         rel: "stylesheet",
