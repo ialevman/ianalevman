@@ -58,11 +58,11 @@ export function AcquireSheet({ work }: { work: Work }) {
 
         {done ? (
           <div className="relative z-10 mt-8 space-y-3" role="status">
-            <p className="text-lg font-medium">Thank you.</p>
+            {enquiry && <p className="text-lg font-medium">Thank you.</p>}
             <p className="text-[15px] leading-relaxed">
               {enquiry
                 ? "Your message has reached me. I'll reply within a day."
-                : "Your request has reached me. I'll reply within an hour with the payment details and delivery. A confirmation is on its way to your inbox."}
+                : "Thank you for your request. Please check your email for the payment details."}
             </p>
           </div>
         ) : (
