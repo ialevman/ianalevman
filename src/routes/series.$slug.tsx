@@ -48,7 +48,6 @@ function SeriesPage() {
         <div className="series-statement mt-6 max-w-2xl text-lg leading-relaxed">
           {series.statement.map((p, i) => <p key={i}>{p}</p>)}
         </div>
-        <p className="mt-6 max-w-2xl text-base opacity-80">{series.medium}.</p>
         <label className="ui-control mt-12 flex min-h-11 cursor-pointer items-center gap-2">
           <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className="size-4 shrink-0 accent-[color:var(--foreground)]" />
           Available works
