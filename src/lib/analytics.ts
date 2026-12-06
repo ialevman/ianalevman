@@ -27,14 +27,15 @@ function load() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer!.push(arguments); } as Gtag;
   window.gtag("js", new Date());
-  // GA counts page views itself (enhanced measurement: page load and history changes), so the site sends none:
-  // sending them too would count every view twice.
+  // GA sends the page view for the page it loads on (that switch is locked on in the property);
+  // AnalyticsConsent sends the later route changes, which GA's history tracking cannot see.
   window.gtag("config", GA_ID);
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
   document.head.appendChild(s);
-  for (const [name, params] of queue.splice(0)) window.gtag("event", name, params);
+  // Page views waiting for consent are dropped: GA has just counted the current page itself.
+  for (const [name, params] of queue.splice(0)) if (name !== "page_view") window.gtag("event", name, params);
 }
 
 export function setConsent(c: "granted" | "denied") {
@@ -52,6 +53,10 @@ export function track(name: string, params: Record<string, unknown> = {}) {
   if (consent === "denied") return;
   if (consent === "granted" && loaded && window.gtag) window.gtag("event", name, params);
   else queue.push([name, params]);
+}
+
+export function trackPageView(path: string) {
+  track("page_view", { page_path: path, page_location: window.location.href, page_title: document.title });
 }
 
 /** purchase fires once per Stripe session, even if the thank-you page is reloaded. */
