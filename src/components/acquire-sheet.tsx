@@ -7,43 +7,54 @@ import { Button } from "@/components/ui/button";
 import { sendForm, SEND_FAILED, MAIL_OPENED } from "@/lib/send-form";
 const bottle = { url: "/media/acquire-whole-bottle.webp" };
 
+/**
+ * Side panel for a work. Works for sale show price, Buy and "Ask about this work";
+ * works shown on request (video) open straight to the question form.
+ */
 export function AcquireSheet({ work }: { work: Work }) {
+  const enquiry = !!work.onRequest;
   const [open, setOpen] = useState(false);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(enquiry);
   const [sending, setSending] = useState(false);
   return (
-    <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setAsking(false); }}>
+    <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) setAsking(enquiry); }}>
       <SheetTrigger asChild>
-        <Button variant="lettering" className="acquire-bottle" aria-label="Acquire">
-          <img src={bottle.url} width={2163} height={396} alt="" aria-hidden />
-          <span>Acquire</span>
-        </Button>
+        {enquiry ? (
+          <Button variant="lettering" className="ui-button">Ask about this work</Button>
+        ) : (
+          <Button variant="lettering" className="acquire-bottle" aria-label="Acquire">
+            <img src={bottle.url} width={2163} height={396} alt="" aria-hidden />
+            <span>Acquire</span>
+          </Button>
+        )}
       </SheetTrigger>
       <SheetContent className="gallery-lettering w-full overflow-y-auto border-l border-[color:var(--ruling)] bg-background sm:max-w-md [&>button]:top-3 [&>button]:right-3 [&>button]:z-20 [&>button]:flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center [&>button]:opacity-100 [&>button]:shadow-none [&>button]:ring-0 [&>button]:outline-none [&>button]:focus:ring-0 [&>button]:focus:ring-offset-0 [&>button]:focus:outline-none [&>button]:focus-visible:outline-none [&>button>svg]:size-7">
         <SheetHeader>
-          <SheetTitle className="page-title text-[32px]">Acquire</SheetTitle>
+          <SheetTitle className="page-title text-[32px]">{enquiry ? "Ask" : "Acquire"}</SheetTitle>
           <SheetDescription className="text-[15px] font-normal text-foreground">{work.title}, {work.year}</SheetDescription>
         </SheetHeader>
         <div className="relative z-10 mt-2 space-y-2 px-0 text-[15px]">
-          <p className="text-lg font-medium">{work.price}</p>
-          <p className="ui-control opacity-70">{work.medium} · {work.size}</p>
-          <p className="text-sm font-normal text-muted-foreground">Free delivery within Estonia, insured shipping worldwide. Certificate of authenticity included. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>
+          {!enquiry && <p className="text-lg font-medium">{work.price}</p>}
+          <p className="ui-control opacity-70">{[work.medium, work.size, work.duration].filter(Boolean).join(" · ")}</p>
+          {!enquiry && <p className="text-sm font-normal text-muted-foreground">Free delivery within Estonia, insured shipping worldwide. Certificate of authenticity included. <Link to="/shipping" className="underline underline-offset-4">Shipping and documents</Link></p>}
         </div>
-        <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
-          {work.paymentLink ? (
-            <Button asChild variant="default" className="purchase-action purchase-primary"><a href={work.paymentLink} target="_blank" rel="noreferrer">Buy now</a></Button>
-          ) : (
-            <Button disabled variant="default" className="purchase-action purchase-primary" title="Payment link not set up yet">Buy now · coming soon</Button>
-          )}
-          <Button variant="secondary" onClick={() => setAsking((a) => !a)} aria-expanded={asking} className="purchase-action purchase-secondary">Ask about this work</Button>
-        </div>
+        {!enquiry && (
+          <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
+            {work.paymentLink ? (
+              <Button asChild variant="default" className="purchase-action purchase-primary"><a href={work.paymentLink} target="_blank" rel="noreferrer">Buy now</a></Button>
+            ) : (
+              <Button disabled variant="default" className="purchase-action purchase-primary" title="Payment link not set up yet">Buy now · coming soon</Button>
+            )}
+            <Button variant="secondary" onClick={() => setAsking((a) => !a)} aria-expanded={asking} className="purchase-action purchase-secondary">Ask about this work</Button>
+          </div>
+        )}
         {asking && (
           <form className="relative z-10 flex flex-col gap-4 py-4"
             onSubmit={async (e) => {
               e.preventDefault(); const f = new FormData(e.currentTarget); setSending(true);
-              const ok = await sendForm("Artwork enquiry", { artwork: `${work.title} (${work.year})`, price: work.price, name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), message: String(f.get("message") ?? "") });
+              const ok = await sendForm("Artwork enquiry", { artwork: `${work.title} (${work.year})`, price: work.price || "on request", name: String(f.get("name") ?? ""), email: String(f.get("email") ?? ""), message: String(f.get("message") ?? "") });
               setSending(false);
-              if (ok) { setOpen(false); setAsking(false); toast(ok === "sent" ? "Thank you — I'll reply soon." : MAIL_OPENED); } else toast(SEND_FAILED);
+              if (ok) { setOpen(false); setAsking(enquiry); toast(ok === "sent" ? "Thank you — I'll reply soon." : MAIL_OPENED); } else toast(SEND_FAILED);
             }}>
             {[["name", "Your name", "text"], ["email", "Email", "email"]].map(([n, l, t]) => (
               <label key={n} className="flex flex-col gap-1">

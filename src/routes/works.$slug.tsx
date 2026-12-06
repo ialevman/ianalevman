@@ -14,7 +14,7 @@ export const Route = createFileRoute("/works/$slug")({
   },
   head: ({ loaderData }) => {
     const t = loaderData ? `${loaderData.work.title} (${loaderData.work.year}) — ${ARTIST}` : "Work not found";
-    const d = loaderData ? `${loaderData.work.medium}, ${loaderData.work.size}. ${loaderData.work.text}` : "This work could not be found.";
+    const d = loaderData ? [loaderData.work.medium, loaderData.work.size, loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") : "This work could not be found.";
     return {
       meta: [
         { title: t }, { name: "description", content: d },
@@ -68,15 +68,13 @@ function WorkPage() {
         <div className="mt-8">
           <h1 className="page-title text-[32px] md:text-[44px]">{work.title}</h1>
           <div className="ui-control mt-4 flex flex-wrap gap-x-5 gap-y-1 opacity-70">
-            <span>{work.year}</span><span>{work.size}</span><span>{work.category}</span>
+            <span>{work.year}</span>{work.size && <span>{work.size}</span>}{work.duration && <span>{work.duration}</span>}<span>{work.category}</span>
           </div>
         </div>
-        <p className="mt-6 text-base font-normal leading-relaxed">{work.medium}. {work.text}</p>
+        <p className="mt-6 text-base font-normal leading-relaxed">{work.text ? `${work.medium}. ${work.text}` : `${work.medium}.`}</p>
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
-            <Button asChild variant="lettering" className="ui-button">
-              <a href={`mailto:ialevman@gmail.com?subject=${encodeURIComponent(`About "${work.title}"`)}`}>Ask about this work</a>
-            </Button>
+            <AcquireSheet work={work} />
           ) : work.available ? (
             <>
               <p className="mb-5 text-xl font-medium">{work.price}</p>

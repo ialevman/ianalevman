@@ -57,7 +57,7 @@ function Index() {
         </div>
         </div>
 
-        {/* Even two-column grid, grouped by medium: video first, then paintings, then works on paper. */}
+        {/* Even two-column grid, grouped by medium: video first, then works on paper. */}
         <div className="mx-auto mt-12 max-w-6xl px-5">
           {CATEGORIES.filter((c) => tab === "All" || tab === c).map((c) => {
             // Works that belong to a series are shown as one series card; the series page lists them.
