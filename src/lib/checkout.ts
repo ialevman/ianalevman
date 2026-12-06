@@ -46,8 +46,10 @@ export const startCheckout = createServerFn({ method: "POST" })
     const euros = work ? Number(work.price.replace(/[^\d]/g, "")) : 0;
     if (!work || !work.available || work.onRequest || !euros) return { ok: false as const, error: "not-for-sale" };
     if (!/^https?:\/\/[^/\s]+$/.test(data.origin)) return { ok: false as const, error: "bad-origin" };
-    // Never sell the same original twice.
-    if ((await soldSlugsFromStripe(true)).includes(work.slug)) return { ok: false as const, error: "sold" };
+    // Never sell more copies than exist: one for an original, `stock` for a print.
+    const paid = (await soldSlugsFromStripe(true)).filter((s) => s === work.slug).length;
+    if (paid >= (work.stock ?? 1)) return { ok: false as const, error: "sold" };
+    const isPrint = work.category === "Prints";
 
     const p = new URLSearchParams();
     p.set("mode", "payment");
@@ -65,8 +67,8 @@ export const startCheckout = createServerFn({ method: "POST" })
     p.set("line_items[0][price_data][unit_amount]", String(euros * 100));
     // The price on the site is final: any tax Stripe calculates is inside it, not added on top.
     p.set("line_items[0][price_data][tax_behavior]", "inclusive");
-    p.set("line_items[0][price_data][product_data][name]", `${work.title} (${work.year}) — Iana Levman`);
-    p.set("line_items[0][price_data][product_data][description]", [work.medium, work.size].filter(Boolean).join(", ") + ". Original, with a certificate of authenticity.");
+    p.set("line_items[0][price_data][product_data][name]", `${work.title} (${work.year})${isPrint ? ", signed print" : ""} — Iana Levman`);
+    p.set("line_items[0][price_data][product_data][description]", [work.medium, work.size].filter(Boolean).join(", ") + (isPrint ? "." : ". Original, with a certificate of authenticity."));
     if (work.image.startsWith("/")) p.set("line_items[0][price_data][product_data][images][0]", `${data.origin}${work.image}`);
     DELIVERY_COUNTRIES.forEach((c, i) => p.set(`shipping_address_collection[allowed_countries][${i}]`, c));
     p.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
@@ -76,7 +78,7 @@ export const startCheckout = createServerFn({ method: "POST" })
     p.set("shipping_options[0][shipping_rate_data][tax_behavior]", "inclusive");
     p.set("phone_number_collection[enabled]", "false");
     p.set("metadata[slug]", work.slug);
-    p.set("payment_intent_data[description]", `${work.title} (${work.year})`);
+    p.set("payment_intent_data[description]", `${work.title} (${work.year})${isPrint ? ", signed print" : ""}`);
     p.set("payment_intent_data[metadata][slug]", work.slug);
 
     const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
