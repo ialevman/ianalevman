@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { works, CATEGORIES, type Category } from "@/data/works";
-import { Label, CollectorsSignup } from "@/components/site-chrome";
+import { createFileRoute } from "@tanstack/react-router";
+import { works, CATEGORIES, SERIES, type Category } from "@/data/works";
+import { CollectorsSignup } from "@/components/site-chrome";
+import { WorkTile, SeriesCard } from "@/components/work-tile";
 import { HeroVideo } from "@/components/hero-video";
 import { Button } from "@/components/ui/button";
 
@@ -59,22 +60,19 @@ function Index() {
         {/* Even two-column grid, grouped by medium: video first, then paintings, then works on paper. */}
         <div className="mx-auto mt-12 max-w-6xl px-5">
           {CATEGORIES.filter((c) => tab === "All" || tab === c).map((c) => {
-            const items = list.filter((w) => w.category === c);
-            if (items.length === 0) return null;
+            // Works that belong to a series are shown as one series card; the series page lists them.
+            const inCategory = list.filter((w) => w.category === c);
+            const series = SERIES.map((sr) => ({ sr, members: inCategory.filter((w) => w.series === sr.slug) })).filter((x) => x.members.length > 0);
+            const items = inCategory.filter((w) => !w.series);
+            if (items.length === 0 && series.length === 0) return null;
             return (
               <div key={c} className="mb-24">
                 {tab === "All" && <h2 className="ui-control mb-6 border-b border-[color:var(--ruling)] pb-3">{c}</h2>}
                 <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
-                  {items.map((w) => (
-                    <Link key={w.slug} to="/works/$slug" params={{ slug: w.slug }} className="group block">
-                      <img src={w.image} alt={w.title} width={w.w} height={w.h} loading="lazy"
-                        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
-                      <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
-                        <span className="text-[15px] font-normal group-hover:underline">{w.title}</span>
-                        <Label className="gallery-caption">{w.year}{w.available ? "" : " · Sold"}{onlyAvailable && w.price ? ` · ${w.price}` : ""}</Label>
-                      </div>
-                    </Link>
+                  {series.map(({ sr, members }) => (
+                    <SeriesCard key={sr.slug} series={sr} count={members.length} lead={works.find((w) => w.slug === sr.lead) ?? members[0]!} />
                   ))}
+                  {items.map((w) => <WorkTile key={w.slug} w={w} showPrice={onlyAvailable} />)}
                 </div>
               </div>
             );

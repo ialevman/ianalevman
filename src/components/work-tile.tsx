@@ -1,0 +1,34 @@
+import { Link } from "@tanstack/react-router";
+import type { Series, Work } from "@/data/works";
+import { Label } from "@/components/site-chrome";
+
+/** One artwork in the two-column gallery grid; shared by the home page and series pages. */
+export function WorkTile({ w, showPrice = false }: { w: Work; showPrice?: boolean }) {
+  const c = w.category;
+  return (
+    <Link to="/works/$slug" params={{ slug: w.slug }} className="group block">
+      <img src={w.image} alt={w.title} width={w.w} height={w.h} loading="lazy"
+        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
+        <span className="text-[15px] font-normal group-hover:underline">{w.title}</span>
+        <Label className="gallery-caption">{w.year}{w.available ? "" : " · Sold"}{showPrice && w.price ? ` · ${w.price}` : ""}</Label>
+      </div>
+    </Link>
+  );
+}
+
+/** A series shown as one wide card in the gallery: lead image, title, count, first lines of the statement. */
+export function SeriesCard({ series, lead, count }: { series: Series; lead: Work; count: number }) {
+  return (
+    <Link to="/series/$slug" params={{ slug: series.slug }} className="series-card group md:col-span-2">
+      <img src={lead.image} alt={`${series.title}, series`} width={lead.w} height={lead.h} loading="lazy"
+        className="fade-in glass-hover aspect-[21/29] h-auto w-full max-w-[420px] object-contain object-left-bottom" />
+      <div className="flex flex-col justify-end">
+        <p className="ui-control opacity-70">Series · {series.years} · {count} works</p>
+        <h3 className="page-title mt-3 text-[32px] group-hover:underline md:text-[44px]">{series.title}</h3>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed">{series.statement[0]}</p>
+        <span className="ui-control mt-6">View the series →</span>
+      </div>
+    </Link>
+  );
+}

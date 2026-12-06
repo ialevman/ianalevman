@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { unlockVideo } from "@/lib/private-video";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { works, ARTIST } from "@/data/works";
+import { works, ARTIST, SERIES } from "@/data/works";
 import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ export const Route = createFileRoute("/works/$slug")({
 
 function WorkPage() {
   const { work } = Route.useLoaderData();
+  const series = SERIES.find((s) => s.slug === work.series);
   // Video works: the action button sits level with the bottom of the player.
   const wide = work.category === "Video";
   return (
@@ -59,7 +60,11 @@ function WorkPage() {
         ))}
       </div>
       <aside className={wide ? "flex flex-col items-start" : "md:sticky md:top-10 md:self-start"}>
-        <Button asChild variant="lettering" className="ui-control h-auto p-0"><Link to="/"><ArrowLeft aria-hidden />All works</Link></Button>
+        {series ? (
+          <Button asChild variant="lettering" className="ui-control h-auto whitespace-normal p-0 text-left"><Link to="/series/$slug" params={{ slug: series.slug }}><ArrowLeft aria-hidden />Series: {series.title}</Link></Button>
+        ) : (
+          <Button asChild variant="lettering" className="ui-control h-auto p-0"><Link to="/"><ArrowLeft aria-hidden />All works</Link></Button>
+        )}
         <div className="mt-8">
           <h1 className="page-title text-[32px] md:text-[44px]">{work.title}</h1>
           <div className="ui-control mt-4 flex flex-wrap gap-x-5 gap-y-1 opacity-70">

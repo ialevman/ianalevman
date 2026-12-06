@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CvRouteImport } from './routes/cv'
 import { Route as PressRouteImport } from './routes/press'
 import { Route as ShippingRouteImport } from './routes/shipping'
+import { Route as SeriesSlugRouteImport } from './routes/series.$slug'
 import { Route as WorksSlugRouteImport } from './routes/works.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const ShippingRoute = ShippingRouteImport.update({
   path: '/shipping',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeriesSlugRoute = SeriesSlugRouteImport.update({
+  id: '/series/$slug',
+  path: '/series/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorksSlugRoute = WorksSlugRouteImport.update({
   id: '/works/$slug',
   path: '/works/$slug',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
+  '/series/$slug': typeof SeriesSlugRoute
   '/works/$slug': typeof WorksSlugRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
+  '/series/$slug': typeof SeriesSlugRoute
   '/works/$slug': typeof WorksSlugRoute
 }
 export interface FileRoutesById {
@@ -70,13 +78,28 @@ export interface FileRoutesById {
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
+  '/series/$slug': typeof SeriesSlugRoute
   '/works/$slug': typeof WorksSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/cv' | '/press' | '/shipping' | '/works/$slug'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/cv'
+    | '/press'
+    | '/shipping'
+    | '/series/$slug'
+    | '/works/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/cv' | '/press' | '/shipping' | '/works/$slug'
+  to:
+    | '/'
+    | '/about'
+    | '/cv'
+    | '/press'
+    | '/shipping'
+    | '/series/$slug'
+    | '/works/$slug'
   id:
     | '__root__'
     | '/'
@@ -84,6 +107,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/press'
     | '/shipping'
+    | '/series/$slug'
     | '/works/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -93,6 +117,7 @@ export interface RootRouteChildren {
   CvRoute: typeof CvRoute
   PressRoute: typeof PressRoute
   ShippingRoute: typeof ShippingRoute
+  SeriesSlugRoute: typeof SeriesSlugRoute
   WorksSlugRoute: typeof WorksSlugRoute
 }
 
@@ -133,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShippingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/series/$slug': {
+      id: '/series/$slug'
+      path: '/series/$slug'
+      fullPath: '/series/$slug'
+      preLoaderRoute: typeof SeriesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/works/$slug': {
       id: '/works/$slug'
       path: '/works/$slug'
@@ -149,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   CvRoute: CvRoute,
   PressRoute: PressRoute,
   ShippingRoute: ShippingRoute,
+  SeriesSlugRoute: SeriesSlugRoute,
   WorksSlugRoute: WorksSlugRoute,
 }
 export const routeTree = rootRouteImport
