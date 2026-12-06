@@ -33,7 +33,15 @@ function Index() {
         Video performance: Mirror in the mirror, 2026
       </p>
 
-      <section data-artworks-start className="gallery-lettering mt-20">
+      {/* Artist's line from the brand bible, set in the bottle lettering. */}
+      <figure className="artist-quote mx-auto mt-20 max-w-4xl px-5 text-center md:mt-28">
+        <blockquote>
+          <p>“I can belong to my past without belonging to the life I left behind.”</p>
+        </blockquote>
+        <figcaption className="ui-control mt-6">Iana Levman</figcaption>
+      </figure>
+
+      <section data-artworks-start className="gallery-lettering mt-20 md:mt-28">
         <div className="artworks-header sticky top-0 z-40 bg-background">
         <div className="mx-auto max-w-6xl px-5 py-4 md:py-5">
         <h1 className="page-title text-[40px] md:text-[64px]">Artworks</h1>
