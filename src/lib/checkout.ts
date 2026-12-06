@@ -29,7 +29,7 @@ function secretKey(): string | undefined {
 export const checkoutEnabled = createServerFn({ method: "GET" }).handler(async () => ({ enabled: !!secretKey() }));
 
 export const startCheckout = createServerFn({ method: "POST" })
-  .inputValidator((d: { slug: string; zone: ShippingZone; origin: string }) => ({
+  .validator((d: { slug: string; zone: ShippingZone; origin: string }) => ({
     slug: String(d.slug), zone: String(d.zone) as ShippingZone, origin: String(d.origin),
   }))
   .handler(async ({ data }) => {
