@@ -3,7 +3,7 @@
  * Every subject starts with "[ianalevman.com]" so a daily digest can find these emails.
  * The very first submission triggers a one-time activation email to the inbox.
  */
-export const INBOX = "ialevman@gmail.com";
+export const INBOX = "info@noit.ee";
 
 export type FormKind = "Collectors' list" | "Artwork enquiry" | "Purchase request" | "Contact";
 
