@@ -1,11 +1,12 @@
 /**
  * Google Analytics 4, with the events from the Artist Brand Bible:
  * artwork_view, series_view, inquire_click, generate_lead, collector_signup, begin_checkout, purchase.
- * GA loads only after the visitor accepts (EU consent). Nothing is sent without VITE_GA_MEASUREMENT_ID.
+ * GA loads only after the visitor accepts (EU consent). Measurement id: G-SVR9CH6TZV.
  * Never pass names, emails or message text: only work and series ids, prices and transaction ids.
  */
 
-export const GA_ID = import.meta.env["VITE_GA_MEASUREMENT_ID"] as string | undefined;
+// GA4 property "Iana Levman — Art (art.ianalevman.com)". The id is public; VITE_GA_MEASUREMENT_ID overrides it.
+export const GA_ID = (import.meta.env["VITE_GA_MEASUREMENT_ID"] as string | undefined) || "G-SVR9CH6TZV";
 const CONSENT_KEY = "analytics-consent";
 
 type Gtag = (...args: unknown[]) => void;
