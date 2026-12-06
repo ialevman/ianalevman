@@ -508,8 +508,17 @@
 .cv-where { display: block; opacity: 0.8; }
 @media (max-width: 767px) { .cv-row { grid-template-columns: 5rem 1fr; font-size: 16px; } }
 .shipping-row { grid-template-columns: 15rem 1fr; }
-.series-card { display: grid; gap: 24px; align-items: end; }
-@media (min-width: 768px) { .series-card { grid-template-columns: minmax(0, 420px) 1fr; gap: 40px; } }
+.series-card {
+  position: relative; display: grid; gap: 24px; align-items: center; overflow: hidden;
+  padding: 20px; border: 1px solid var(--ruling); border-radius: 0;
+  background: color-mix(in oklab, var(--background) 92%, var(--ruling));
+}
+@media (min-width: 768px) { .series-card { grid-template-columns: minmax(0, 360px) 1fr; gap: 48px; padding: 32px; } }
+.series-card-carpet {
+  position: absolute; inset: 0; pointer-events: none;
+  background: url("/media/carpet-a.webp") center / cover no-repeat;
+  opacity: 0.09; filter: blur(1.5px) saturate(0.7);
+}
 .series-statement p + p { margin-top: 1em; }
 .artist-quote p {
   font-family: var(--font-bottle-label); font-weight: 700; color: var(--bottle-name-ink);

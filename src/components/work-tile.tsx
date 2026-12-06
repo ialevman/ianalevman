@@ -21,13 +21,15 @@ export function WorkTile({ w, showPrice = false }: { w: Work; showPrice?: boolea
 export function SeriesCard({ series, lead, count }: { series: Series; lead: Work; count: number }) {
   return (
     <Link to="/series/$slug" params={{ slug: series.slug }} className="series-card group md:col-span-2">
+      {/* Barely-there carpet behind the block marks it as a series rather than a single work. */}
+      <div aria-hidden className="series-card-carpet" />
       <img src={lead.image} alt={`${series.title}, series`} width={lead.w} height={lead.h} loading="lazy"
-        className="fade-in glass-hover aspect-[21/29] h-auto w-full max-w-[420px] object-contain object-left-bottom" />
-      <div className="flex flex-col justify-end">
+        className="fade-in glass-hover relative aspect-[21/29] h-auto w-full max-w-[360px] object-contain object-left-bottom" />
+      <div className="relative">
         <p className="ui-control opacity-70">Series · {series.years} · {count} works</p>
-        <h3 className="page-title mt-3 text-[32px] group-hover:underline md:text-[44px]">{series.title}</h3>
+        <h3 className="page-title mt-3 text-[26px] group-hover:underline md:text-[32px]">{series.title}</h3>
         <p className="mt-4 max-w-md text-[15px] leading-relaxed">{series.statement[0]}</p>
-        <span className="ui-control mt-6">View the series →</span>
+        <span className="ui-control mt-6 inline-block">View the series →</span>
       </div>
     </Link>
   );
