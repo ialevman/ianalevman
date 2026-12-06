@@ -28,20 +28,16 @@ function Index() {
 
   return (
     <div>
-      <div className="mt-6 md:mt-10"><HeroVideo /></div>
+      {/* Artist's line from the brand bible, in the bottle lettering, between the bottle and the video. */}
+      <blockquote className="artist-quote mx-auto mt-8 max-w-6xl px-5 text-center md:mt-12">
+        <p>“The same place feels different when you’re free to leave.”</p>
+      </blockquote>
+      <div className="mt-8 md:mt-12"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
         Video performance: Mirror in the mirror, 2026
       </p>
 
-      {/* Artist's line from the brand bible, set in the bottle lettering. */}
-      <figure className="artist-quote mx-auto mt-20 max-w-4xl px-5 text-center md:mt-28">
-        <blockquote>
-          <p>“The same place feels different when you’re free to leave.”</p>
-        </blockquote>
-        <figcaption className="ui-control mt-6">Iana Levman</figcaption>
-      </figure>
-
-      <section data-artworks-start className="gallery-lettering mt-20 md:mt-28">
+      <section data-artworks-start className="gallery-lettering mt-20">
         <div className="artworks-header sticky top-0 z-40 bg-background">
         <div className="mx-auto max-w-6xl px-5 py-4 md:py-5">
         <h1 className="page-title text-[40px] md:text-[64px]">Artworks</h1>
