@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
 import { useSold, isForSale } from "@/lib/sold";
 import { track, trackPurchaseOnce } from "@/lib/analytics";
-import { artworkLd, canonical } from "@/lib/seo";
+import { artworkLd, canonical, keywordsMeta, workKeywords } from "@/lib/seo";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/works/$slug")({
@@ -19,12 +19,13 @@ export const Route = createFileRoute("/works/$slug")({
   },
   head: ({ loaderData }) => {
     const t = loaderData ? `${loaderData.work.title} (${loaderData.work.year}) — ${loaderData.work.category === "Video" ? "video" : "work on paper"} by ${ARTIST}, contemporary artist` : "Work not found";
-    const d = loaderData ? [loaderData.work.medium, loaderData.work.size, loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") + ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.` : "This work could not be found.";
+    const d = loaderData ? [loaderData.work.medium, loaderData.work.size, loaderData.work.duration].filter(Boolean).join(", ") + (loaderData.work.text ? `. ${loaderData.work.text}` : ".") + (loaderData.work.price && loaderData.work.available && !loaderData.work.onRequest ? ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${loaderData.work.price}, insured worldwide shipping and certificate of authenticity included.` : ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`) : "This work could not be found.";
     return {
       meta: [
         { title: t }, { name: "description", content: d },
         { property: "og:title", content: t }, { property: "og:description", content: d },
         { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" },
+        ...(loaderData ? [keywordsMeta(workKeywords(loaderData.work))] : []),
       ],
       ...(loaderData ? { links: [canonical(`/works/${loaderData.work.slug}`)], scripts: [artworkLd(loaderData.work, loaderData.work.available && !loaderData.work.onRequest)] } : {}),
     };

@@ -4,17 +4,18 @@ import { works, CATEGORIES, SERIES, type Category } from "@/data/works";
 import { CollectorsSignup } from "@/components/site-chrome";
 import { WorkTile, SeriesCard } from "@/components/work-tile";
 import { HeroVideo } from "@/components/hero-video";
-import { canonical, siteLd } from "@/lib/seo";
+import { canonical, keywordsMeta, siteLd } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Iana Levman — Contemporary Artist, Tallinn, Estonia" },
-      { name: "description", content: "Iana Levman is a contemporary visual artist based in Tallinn, Estonia, working with painting, works on paper and video. Original artworks for sale, with insured worldwide shipping." },
+      { name: "description", content: "Iana Levman is a contemporary visual artist based in Tallinn, Estonia, working with painting, works on paper and video. Original drawings and works on paper for sale, insured worldwide shipping and certificate of authenticity included." },
       { property: "og:title", content: "Iana Levman — Contemporary Artist, Tallinn, Estonia" },
-      { property: "og:description", content: "Iana Levman is a contemporary visual artist based in Tallinn, Estonia, working with painting, works on paper and video. Original artworks for sale, with insured worldwide shipping." },
+      { property: "og:description", content: "Iana Levman is a contemporary visual artist based in Tallinn, Estonia, working with painting, works on paper and video. Original drawings and works on paper for sale, insured worldwide shipping and certificate of authenticity included." },
       { property: "og:type", content: "website" },
+      keywordsMeta(),
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [canonical("/")],
