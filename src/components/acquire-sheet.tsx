@@ -14,9 +14,18 @@ function enquiryReply(work: Work) {
   return [`Thank you for your message about "${work.title}" (${work.year}). I'll reply within a day.`, "Iana Levman"].join("\n\n");
 }
 
+/** Card payments show only with live Stripe keys; with test keys buyers send a request instead. */
+const PAYMENTS_LIVE = !!STRIPE_PUBLISHABLE_KEY?.startsWith("pk_live_");
+
+/** Automatic email reply to a purchase request. */
+function requestReply(work: Work) {
+  return [`Thank you for your request for "${work.title}" (${work.year}). I'll write to you within a day about payment and delivery.`, "Iana Levman"].join("\n\n");
+}
+
 /**
  * Side panel for a work.
- * For sale: "Buy now" opens Stripe's payment form right here; "Ask about this work" opens a question form.
+ * For sale with live payments: "Buy now" opens Stripe's payment form right here; "Ask about this work" opens a question form.
+ * For sale without live payments: one "Request" button and a contact form.
  * On request (video): the question form only.
  */
 export function AcquireSheet({ work }: { work: Work }) {
@@ -28,7 +37,7 @@ export function AcquireSheet({ work }: { work: Work }) {
   const [canPay, setCanPay] = useState(false);
   const [paying, setPaying] = useState(false);
   useEffect(() => {
-    if (!open || enquiry || !STRIPE_PUBLISHABLE_KEY) return;
+    if (!open || enquiry || !PAYMENTS_LIVE) return;
     checkoutEnabled().then((r) => setCanPay(r.enabled)).catch(() => setCanPay(false));
   }, [open, enquiry]);
   const payFailed = useCallback(() => {
@@ -36,6 +45,8 @@ export function AcquireSheet({ work }: { work: Work }) {
     toast("Card payment couldn't start. Please try again or ask about this work.");
   }, []);
   const reset = () => { setDone(false); setPaying(false); setAsking(enquiry); };
+  // A work for sale while card payments are off: the form is a purchase request.
+  const request = !enquiry && !canPay;
   const field = "border-b border-[color:var(--ruling)] bg-transparent py-2 text-[15px] outline-none focus:border-[color:var(--action-ink)]";
 
   return (
@@ -81,22 +92,22 @@ export function AcquireSheet({ work }: { work: Work }) {
                 {canPay && (
                   <Button variant="default" onClick={() => { setAsking(false); setPaying(true); track("begin_checkout", { artwork_id: work.slug, value: Number(work.price.replace(/[^\d]/g, "")) || 0, currency: "EUR" }); }} className="purchase-action purchase-primary">Buy now</Button>
                 )}
-                <Button variant="secondary" onClick={() => { setDone(false); if (!asking) track("inquire_click", { artwork_id: work.slug }); setAsking((a) => !a); }} aria-expanded={asking}
-                  className={canPay ? "purchase-action purchase-secondary" : "purchase-action purchase-primary"}>Ask about this work</Button>
+                <Button variant="secondary" onClick={() => { setDone(false); if (!asking) track("inquire_click", { artwork_id: work.slug, kind: canPay ? "question" : "request" }); setAsking((a) => !a); }} aria-expanded={asking}
+                  className={canPay ? "purchase-action purchase-secondary" : "purchase-action purchase-primary"}>{canPay ? "Ask about this work" : "Request"}</Button>
               </div>
             )}
 
             {done ? (
-              <p className="relative z-10 mt-6 text-[15px] leading-relaxed" role="status">Thank you. Your message has reached me. I'll reply within a day.</p>
+              <p className="relative z-10 mt-6 text-[15px] leading-relaxed" role="status">{request ? "Thank you. Your request has reached me. I'll write to you within a day about payment and delivery." : "Thank you. Your message has reached me. I'll reply within a day."}</p>
             ) : asking && (
               <form className="relative z-10 mt-4 flex flex-col gap-4 py-2"
                 onSubmit={async (e) => {
                   e.preventDefault(); const f = new FormData(e.currentTarget); setSending(true);
                   const get = (k: string) => String(f.get(k) ?? "").trim();
-                  const ok = await sendForm("Artwork enquiry", {
+                  const ok = await sendForm(request ? "Purchase request" : "Artwork enquiry", {
                     artwork: `${work.title} (${work.year})`, ...(work.price ? { price: work.price } : {}),
-                    name: get("name"), email: get("email"), message: get("message"),
-                  }, enquiryReply(work));
+                    name: get("name"), email: get("email"), ...(request ? { phone: get("phone") } : {}), message: get("message"),
+                  }, request ? requestReply(work) : enquiryReply(work));
                   setSending(false);
                   if (ok) track("generate_lead", { artwork_id: work.slug, method: ok });
                   if (ok === "sent") setDone(true);
@@ -111,9 +122,15 @@ export function AcquireSheet({ work }: { work: Work }) {
                   <span className="ui-control opacity-70">Email</span>
                   <input required name="email" type="email" autoComplete="email" className={field} />
                 </label>
+                {request && (
+                  <label className="flex flex-col gap-1">
+                    <span className="ui-control opacity-70">Phone (optional)</span>
+                    <input name="phone" type="tel" autoComplete="tel" className={field} />
+                  </label>
+                )}
                 <label className="flex flex-col gap-1">
-                  <span className="ui-control opacity-70">Question</span>
-                  <textarea required name="message" rows={3} className="rounded-[3px] border border-[color:var(--ruling)] bg-transparent p-2 text-[15px] focus:outline-[color:var(--action-ink)]" />
+                  <span className="ui-control opacity-70">{request ? "Message (optional)" : "Question"}</span>
+                  <textarea required={!request} name="message" rows={3} className="rounded-[3px] border border-[color:var(--ruling)] bg-transparent p-2 text-[15px] focus:outline-[color:var(--action-ink)]" />
                 </label>
                 <Button type="submit" variant="lettering" disabled={sending} className="ui-button self-start">{sending ? "Sending…" : "Send"}</Button>
               </form>

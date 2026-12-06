@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PinnedHeading } from "@/components/site-chrome";
 import { canonical, keywordsMeta } from "@/lib/seo";
+import { INBOX } from "@/lib/send-form";
 
 const DESCRIPTION =
   "Buying original art by Iana Levman, contemporary artist in Tallinn, Estonia: insured delivery worldwide included in every price, certificate of authenticity with every work.";
@@ -81,7 +82,7 @@ function Shipping() {
 
         <p className="mt-12 text-lg">
           Questions about a particular work or delivery to your country?{" "}
-          <a href="mailto:ialevman@gmail.com?subject=Shipping%20question" className="underline underline-offset-4">Write to me</a>.
+          <a href={`mailto:${INBOX}?subject=Shipping%20question`} className="underline underline-offset-4">Write to me</a>.
         </p>
       </div>
     </section>
