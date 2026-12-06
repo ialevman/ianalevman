@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CvRouteImport } from './routes/cv'
 import { Route as PressRouteImport } from './routes/press'
 import { Route as ShippingRouteImport } from './routes/shipping'
+import { Route as StripeStatusRouteImport } from './routes/stripe-status'
 import { Route as SeriesSlugRouteImport } from './routes/series.$slug'
 import { Route as WorksSlugRouteImport } from './routes/works.$slug'
 
@@ -42,6 +43,11 @@ const ShippingRoute = ShippingRouteImport.update({
   path: '/shipping',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StripeStatusRoute = StripeStatusRouteImport.update({
+  id: '/stripe-status',
+  path: '/stripe-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SeriesSlugRoute = SeriesSlugRouteImport.update({
   id: '/series/$slug',
   path: '/series/$slug',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
+  '/stripe-status': typeof StripeStatusRoute
   '/series/$slug': typeof SeriesSlugRoute
   '/works/$slug': typeof WorksSlugRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
+  '/stripe-status': typeof StripeStatusRoute
   '/series/$slug': typeof SeriesSlugRoute
   '/works/$slug': typeof WorksSlugRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
+  '/stripe-status': typeof StripeStatusRoute
   '/series/$slug': typeof SeriesSlugRoute
   '/works/$slug': typeof WorksSlugRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/press'
     | '/shipping'
+    | '/stripe-status'
     | '/series/$slug'
     | '/works/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/press'
     | '/shipping'
+    | '/stripe-status'
     | '/series/$slug'
     | '/works/$slug'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/cv'
     | '/press'
     | '/shipping'
+    | '/stripe-status'
     | '/series/$slug'
     | '/works/$slug'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   CvRoute: typeof CvRoute
   PressRoute: typeof PressRoute
   ShippingRoute: typeof ShippingRoute
+  StripeStatusRoute: typeof StripeStatusRoute
   SeriesSlugRoute: typeof SeriesSlugRoute
   WorksSlugRoute: typeof WorksSlugRoute
 }
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShippingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stripe-status': {
+      id: '/stripe-status'
+      path: '/stripe-status'
+      fullPath: '/stripe-status'
+      preLoaderRoute: typeof StripeStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/series/$slug': {
       id: '/series/$slug'
       path: '/series/$slug'
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   CvRoute: CvRoute,
   PressRoute: PressRoute,
   ShippingRoute: ShippingRoute,
+  StripeStatusRoute: StripeStatusRoute,
   SeriesSlugRoute: SeriesSlugRoute,
   WorksSlugRoute: WorksSlugRoute,
 }
