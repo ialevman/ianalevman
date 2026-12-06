@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { sendForm, SEND_FAILED, MAIL_OPENED } from "@/lib/send-form";
 import { checkoutEnabled } from "@/lib/checkout";
 import { StripePaymentForm, STRIPE_PUBLISHABLE_KEY } from "@/components/stripe-payment-form";
+import { track } from "@/lib/analytics";
 const bottle = { url: "/media/acquire-whole-bottle.webp" };
 
 /** Automatic email reply to a question about a work. */
@@ -41,7 +42,7 @@ export function AcquireSheet({ work }: { work: Work }) {
     <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
       <SheetTrigger asChild>
         {enquiry ? (
-          <Button variant="lettering" className="ui-button">Ask about this work</Button>
+          <Button variant="lettering" className="ui-button" onClick={() => track("inquire_click", { artwork_id: work.slug })}>Ask about this work</Button>
         ) : (
           <Button variant="lettering" className="acquire-bottle" aria-label="Acquire">
             <img src={bottle.url} width={2163} height={396} alt="" aria-hidden />
@@ -76,9 +77,9 @@ export function AcquireSheet({ work }: { work: Work }) {
             {!enquiry && (
               <div className="relative z-10 mt-6 flex flex-col items-stretch gap-3">
                 {canPay && (
-                  <Button variant="default" onClick={() => { setAsking(false); setPaying(true); }} className="purchase-action purchase-primary">Buy now</Button>
+                  <Button variant="default" onClick={() => { setAsking(false); setPaying(true); track("begin_checkout", { artwork_id: work.slug, value: Number(work.price.replace(/[^\d]/g, "")) || 0, currency: "EUR" }); }} className="purchase-action purchase-primary">Buy now</Button>
                 )}
-                <Button variant="secondary" onClick={() => { setDone(false); setAsking((a) => !a); }} aria-expanded={asking}
+                <Button variant="secondary" onClick={() => { setDone(false); if (!asking) track("inquire_click", { artwork_id: work.slug }); setAsking((a) => !a); }} aria-expanded={asking}
                   className={canPay ? "purchase-action purchase-secondary" : "purchase-action purchase-primary"}>Ask about this work</Button>
               </div>
             )}
@@ -95,6 +96,7 @@ export function AcquireSheet({ work }: { work: Work }) {
                     name: get("name"), email: get("email"), message: get("message"),
                   }, enquiryReply(work));
                   setSending(false);
+                  if (ok) track("generate_lead", { artwork_id: work.slug, method: ok });
                   if (ok === "sent") setDone(true);
                   else if (ok === "mailto") toast(MAIL_OPENED);
                   else toast(SEND_FAILED);

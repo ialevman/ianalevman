@@ -59,7 +59,7 @@ export const startCheckout = createServerFn({ method: "POST" })
     p.set("name_collection[individual][enabled]", "true");
     p.set("automatic_tax[enabled]", "true");
     // Embedded form: Stripe sends the buyer here after paying (was success_url).
-    p.set("return_url", `${data.origin}/works/${work.slug}?paid=1`);
+    p.set("return_url", `${data.origin}/works/${work.slug}?paid=1&session_id={CHECKOUT_SESSION_ID}`);
     p.set("line_items[0][quantity]", "1");
     p.set("line_items[0][price_data][currency]", "eur");
     p.set("line_items[0][price_data][unit_amount]", String(euros * 100));

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { ARTIST, SERIES, seriesWorks, works } from "@/data/works";
 import { PinnedHeading } from "@/components/site-chrome";
 import { WorkTile } from "@/components/work-tile";
 import { useSold, isForSale, soldLast } from "@/lib/sold";
+import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
@@ -39,6 +40,7 @@ function SeriesPage() {
   const { series } = Route.useLoaderData();
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const sold = useSold();
+  useEffect(() => { track("series_view", { series_id: series.slug }); }, [series.slug]);
   const all = seriesWorks(series.slug);
   const items = onlyAvailable ? all.filter((w) => isForSale(w, sold)) : soldLast(all, sold);
   return (

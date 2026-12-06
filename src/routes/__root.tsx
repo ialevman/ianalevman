@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader, SiteFooter } from "../components/site-chrome";
 import { Toaster } from "../components/ui/sonner";
+import { AnalyticsConsent } from "../components/analytics-consent";
 
 function NotFoundComponent() {
   return (
@@ -139,6 +140,7 @@ function RootComponent() {
       </main>
       <SiteFooter />
       <Toaster />
+      <AnalyticsConsent />
     </QueryClientProvider>
   );
 }

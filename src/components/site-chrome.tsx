@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ARTIST } from "@/data/works";
 import { Button } from "@/components/ui/button";
 import { joinCollectorsList, SEND_FAILED } from "@/lib/send-form";
+import { track } from "@/lib/analytics";
 
 export { BottleHeader as SiteHeader } from "./bottle-header";
 import { CarpetFooter } from "./carpet-footer";
@@ -37,7 +38,7 @@ export function CollectorsSignup() {
         setSending(true);
         const ok = await joinCollectorsList(email);
         setSending(false);
-        if (ok) { setEmail(""); toast("You're on the collectors' list. Thank you."); }
+        if (ok) { setEmail(""); track("collector_signup"); toast("You're on the collectors' list. Thank you."); }
         else toast(SEND_FAILED);
       }}
     >

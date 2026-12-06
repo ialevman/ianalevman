@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
 import { useSold, isForSale } from "@/lib/sold";
+import { track, trackPurchaseOnce } from "@/lib/analytics";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/works/$slug")({
@@ -37,9 +38,17 @@ export const Route = createFileRoute("/works/$slug")({
 
 function WorkPage() {
   const { work } = Route.useLoaderData();
+  useEffect(() => {
+    track("artwork_view", { artwork_id: work.slug, series_id: work.series ?? "", category: work.category });
+  }, [work.slug, work.series, work.category]);
   // Back from Stripe after a successful payment.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("paid") !== "1") return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("paid") !== "1") return;
+    const euros = Number(work.price.replace(/[^\d]/g, "")) || 0;
+    trackPurchaseOnce(q.get("session_id") || `${work.slug}-${Date.now()}`, {
+      value: euros, currency: "EUR", items: [{ item_id: work.slug, item_name: work.title, item_category: work.series ?? work.category, price: euros, quantity: 1 }],
+    });
     toast("Thank you! Your payment went through. I'll email you within a day about packing and delivery.", { duration: 10000 });
     window.history.replaceState(null, "", window.location.pathname);
   }, []);

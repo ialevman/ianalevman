@@ -546,6 +546,13 @@
 .zoom-frame:hover .zoom-badge, .zoom-frame:focus-visible .zoom-badge, .zoom-frame.is-zoomed .zoom-badge { opacity: 1; transform: scale(1); }
 @media (hover: none) { .zoom-badge { opacity: 0.85; transform: scale(1); } }
 .zoom-frame:focus-visible { outline: 2px solid var(--action-ink); outline-offset: 4px; }
+.consent-bar {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 70; max-width: 560px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  padding: 14px 18px; background: #fff; border: 1px solid var(--ruling); box-shadow: 0 10px 28px -14px rgba(28,45,70,0.35);
+  font-size: 14px; line-height: 1.45;
+}
+.consent-bar p { flex: 1 1 260px; }
 .artist-quote p {
   font-family: var(--font-bottle-label); font-weight: 700; color: var(--bottle-name-ink);
   font-size: clamp(18px, 2.1vw, 30px); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance;
