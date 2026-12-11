@@ -21,7 +21,7 @@ const TEXT = [
   "I grew up in the Russian Far East, surrounded by things that were constantly repaired, reused and made to look a little nicer than they actually were. At our summer house, my grandfather made a ceiling out of old doors. These improvised solutions shaped my taste more than I realised.",
   "Today, I’m drawn to things I once wanted to escape. Peeling paint, damaged surfaces, abandoned interiors, old photographs and objects that nobody seems to need anymore. I find a kind of pathetic beauty in them, in these awkward attempts to make something ordinary look beautiful.",
   "I’m interested in what we choose to keep, what we leave behind and how our feelings about the past change over time. An object that once represented poverty or limitation can become something entirely different when we are free to choose how we live.",
-  "Working across drawing, painting and moving image, I explore personal and inherited memories, the traces people leave behind and our changing sense of home. I collect fragments of everyday life and experiment with materials that imitate wear, damage and the passage of time.",
+  "Working across drawing, painting and video, I explore personal and inherited memories, the traces people leave behind and our changing sense of home. I collect fragments of everyday life and experiment with materials that imitate wear, damage and the passage of time.",
 ];
 
 function About() {
