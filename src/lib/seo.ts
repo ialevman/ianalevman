@@ -70,6 +70,7 @@ export const keywordsMeta = (extra: string[] = []) => ({
 });
 
 export function workKeywords(w: Work): string[] {
+  if (w.category === "Paintings") return [w.title, `${w.title} ${ARTIST}`, "painting on textile", "large-scale painting", "textile art", "unstretched painting", "contemporary painting"];
   if (w.category === "Video") return [w.title, `${w.title} ${ARTIST}`, "video art", "video performance", "artist film", "contemporary video art"];
   const m = w.medium.toLowerCase();
   return [

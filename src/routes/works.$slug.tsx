@@ -24,7 +24,7 @@ export const Route = createFileRoute("/works/$slug")({
   },
   head: ({ loaderData }) => {
     const w = loaderData?.work;
-    const kind = w?.category === "Video" ? "video" : "work on paper";
+    const kind = w?.category === "Video" ? "video" : w?.category === "Paintings" ? "painting on textile" : "work on paper";
     const t = w ? `${w.title} (${w.year}) — ${kind} by ${ARTIST}, contemporary artist` : "Work not found";
     const offer = !w || !w.price || !w.available || w.onRequest
       ? ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`

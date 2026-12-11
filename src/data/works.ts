@@ -78,12 +78,17 @@ export const seriesWorks = (slug: string) => works.filter((w) => w.series === sl
 
 export const ARTIST = "Iana Levman";
 
-export const CATEGORIES = ["Video", "Works on Paper"] as const;
+export const CATEGORIES = ["Video", "Works on Paper", "Paintings"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const works: Work[] = [
   { slug: "selkie", category: "Video", title: "Selkie", year: 2026, medium: "Short film, currently in post-production", size: "", duration: "30 min", price: "", available: true, onRequest: true, image: "/media/selkie-poster.webp", w: 1600, h: 900, text: "" },
   { slug: "mirror-in-the-mirror", category: "Video", title: "Mirror in the mirror", year: 2026, medium: "Video performance", size: "1920 × 1164", duration: "8 min 56 s", price: "", available: true, onRequest: true, image: "/media/mirror-in-mirror-poster.webp", w: 1600, h: 970, privateVideo: true, text: "A woman in an empty room with a worn, peeling interior talks to her own reflection in a mirror. As her monologue plays, she goes about everyday tasks, and the more habitual the gestures, the more clearly an inner disintegration shows through. The image never stops trembling and is caught in glare. She is never seen directly, only as the reflection of a reflection." },
+  { slug: "strawberry-tree", category: "Paintings", title: "Strawberry tree", year: 2025, medium: "Textile, colored pencils, industrial paint, ink, shimmer pigment", size: "212 × 138 cm", price: "", available: true, onRequest: true, image: "/media/works/strawberry-tree.webp", w: 2400, h: 2604, text: "", extra: [
+    { src: "/media/works/strawberry-tree-detail-1.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the tree" },
+    { src: "/media/works/strawberry-tree-detail-2.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the green field and the red line" },
+    { src: "/media/works/strawberry-tree-detail-3.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the lower left corner of the window" },
+  ] },
   { slug: "home-is-a-place-ive-never-been", category: "Video", title: "Home is a place I've never been", year: 2025, medium: "Documentary film (dir. Masha Bakhtina), with Iana Levman", size: "", duration: "30 min", price: "", available: true, onRequest: true, image: "/media/home-film-poster.webp", w: 900, h: 506, watch: { label: "Watch on Jupiter TV", url: "https://jupiter.err.ee/1609988167/kodu-on-koht-kus-ma-kunagi-olnud-ei-ole" }, text: "A road movie about searching for roots and belonging: Iana grew up in Vladivostok, far from Estonia, and follows her great-grandmother's stories back to Saaremaa. Premiered at Thule Koda, Kuressaare, in 2025; screened at Sõprus Cinema, Tallinn, and broadcast on ERR Jupiter and ETV+." },
   { slug: "as-it-was", category: "Video", title: "As it was", year: 2025, medium: "Video performance", size: "1280 × 720", duration: "3 min 16 s", price: "", available: true, onRequest: true, image: "/media/as-it-was-poster.webp", w: 1280, h: 720, video: "/media/as-it-was.mp4", text: "A table covered with a stained old cloth and everyday things. One by one the objects are removed, the cloth is replaced with a clean white one, and everything is returned just as it was. Nothing in the past has changed, yet everything looks different." },
   { slug: "gods-ear", category: "Works on Paper", title: "God's ear", year: 2025, medium: "Cardboard, colored and metallic pencils, ink, watercolor", series: "cardboard", size: "29 × 21 cm", price: "€320", available: true, image: "/media/works/gods-ear.webp", w: 634, h: 994, text: "Something that is always listening.", extra: [{ src: "/media/works/gods-ear-framed.webp", w: 800, h: 1200, alt: "God's ear shown framed (frame for presentation only)" }] },
