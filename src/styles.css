@@ -558,7 +558,7 @@
   font-family: var(--font-bottle-label); font-weight: 700; color: var(--bottle-name-ink);
   font-size: clamp(18px, 2.1vw, 30px); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance;
 }
-@media (min-width: 768px) { .artist-quote p { white-space: nowrap; } }
+.artist-quote p { max-width: 34ch; margin-inline: auto; }
 @media (max-width: 767px) { .shipping-row { grid-template-columns: 1fr; gap: 2px; } }
 
 /* ---- About: mirrored portrait pair ---- */

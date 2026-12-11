@@ -37,13 +37,10 @@ function Index() {
 
   return (
     <div>
-      {/* Artist's line from the brand bible, in the bottle lettering, between the bottle and the video. */}
+      {/* Artist's line, in the red bottle lettering, between the bottle and the video. */}
       <blockquote className="artist-quote mx-auto mt-8 max-w-6xl px-5 text-center md:mt-12">
-        <p>The beauty of things we once wanted to escape</p>
+        <p>I make drawings, paintings and films about the beauty of things we once wanted to escape.</p>
       </blockquote>
-      <p className="mx-auto mt-4 max-w-2xl px-5 text-center text-base font-normal leading-relaxed md:text-lg">
-        I make drawings, paintings and films about the beauty of things we once wanted to escape.
-      </p>
       <div className="mt-8 md:mt-12"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
         Video performance: Mirror in the mirror, 2026
