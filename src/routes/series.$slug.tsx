@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { ARTIST, SERIES, seriesWorks, works } from "@/data/works";
@@ -44,11 +44,11 @@ export const Route = createFileRoute("/series/$slug")({
 
 function SeriesPage() {
   const { series } = Route.useLoaderData();
-  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const sold = useSold();
   useEffect(() => { track("series_view", { series_id: series.slug }); }, [series.slug]);
   const all = seriesWorks(series.slug);
-  const items = onlyAvailable ? all.filter((w) => isForSale(w, sold)) : soldLast(all, sold);
+  const items = soldLast(all, sold);
+  const available = all.filter((w) => isForSale(w, sold)).length;
   return (
     <section data-artworks-start className="gallery-lettering mt-12 pb-16">
       <PinnedHeading title={series.title} />
@@ -65,15 +65,11 @@ function SeriesPage() {
             </p>
           )}
         </div>
-        <label className="ui-control mt-12 flex min-h-11 cursor-pointer items-center gap-2">
-          <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className="size-4 shrink-0 accent-[color:var(--foreground)]" />
-          Available works
-        </label>
-        <div className="mt-6 grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
-          {items.map((w) => <WorkTile key={w.slug} w={w} showPrice={onlyAvailable} />)}
+        {available > 0 && <Link to="/available" className="ui-control mt-12 inline-flex min-h-11 items-center opacity-70 hover:opacity-100">{available} {available === 1 ? "work" : "works"} available →</Link>}
+        <div className="mt-8 grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
+          {items.map((w) => <WorkTile key={w.slug} w={w} />)}
         </div>
-        {items.length === 0 && <p className="text-muted-foreground">All works in this series have found homes.</p>}
-      </div>
+              </div>
     </section>
   );
 }

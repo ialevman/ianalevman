@@ -67,8 +67,8 @@ export function useSold(): Sold {
   return countSold(data?.slugs ?? []);
 }
 
-/** Copies still available: an original is one of a kind, a print has its `stock`. */
-export const remaining = (w: Work, sold: Sold) => Math.max(0, (w.stock ?? 1) - (sold.get(w.slug) ?? 0));
+/** Every work is one of a kind: 1 until it has been paid for, then 0. */
+export const remaining = (w: Work, sold: Sold) => Math.max(0, 1 - (sold.get(w.slug) ?? 0));
 
 /** A work can be bought only if it is marked available and copies are left after Stripe payments. */
 export const isForSale = (w: Work, sold: Sold) => w.available && !w.onRequest && remaining(w, sold) > 0;

@@ -1,4 +1,4 @@
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ARTIST } from "@/data/works";
@@ -95,7 +95,9 @@ export function SiteFooter() {
   if (pathname.startsWith("/works/")) return null;
   return (
     <CarpetFooter>
-      <p className="ui-control mt-6 text-center opacity-60">© {new Date().getFullYear()} · {ARTIST}</p>
+      <p className="ui-control mt-6 text-center opacity-60">
+        © {new Date().getFullYear()} · {ARTIST} · <Link to="/available" className="hover:underline">Available works</Link> · <Link to="/collecting" className="hover:underline">Collecting</Link>
+      </p>
     </CarpetFooter>
   );
 }

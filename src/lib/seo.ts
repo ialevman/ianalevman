@@ -71,7 +71,6 @@ export const keywordsMeta = (extra: string[] = []) => ({
 
 export function workKeywords(w: Work): string[] {
   if (w.category === "Video") return [w.title, `${w.title} ${ARTIST}`, "video art", "video performance", "artist film", "contemporary video art"];
-  if (w.category === "Prints") return [w.title, `${w.title} ${ARTIST} print`, "signed art print", "art print 40 × 50 cm", "affordable art print", "art print with free shipping", "Saaremaa art"];
   const m = w.medium.toLowerCase();
   return [
     w.title, `${w.title} ${ARTIST}`, "original drawing", "original work on paper", "one of a kind artwork",

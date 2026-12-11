@@ -1,0 +1,67 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { ARTIST, SERIES, works } from "@/data/works";
+import { PinnedHeading } from "@/components/site-chrome";
+import { WorkTile } from "@/components/work-tile";
+import { useSold, isForSale } from "@/lib/sold";
+import { canonical, keywordsMeta } from "@/lib/seo";
+import { INBOX } from "@/lib/send-form";
+import { track } from "@/lib/analytics";
+import { Button } from "@/components/ui/button";
+
+const DESCRIPTION = `Original works on paper by ${ARTIST} available from the studio in Tallinn, Estonia. Prices include insured worldwide delivery and a certificate of authenticity.`;
+
+export const Route = createFileRoute("/available")({
+  head: () => ({ meta: [
+    { title: `Available works — ${ARTIST}` },
+    { name: "description", content: DESCRIPTION },
+    { property: "og:title", content: `Available works — ${ARTIST}` },
+    { property: "og:description", content: DESCRIPTION },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    keywordsMeta(["available works", "original drawings for sale", "buy original art"]),
+  ], links: [canonical("/available")] }),
+  component: Available,
+});
+
+/** Every work that can be acquired now, grouped by series, with prices. The portfolio pages stay price-free. */
+function Available() {
+  const sold = useSold();
+  const open = works.filter((w) => isForSale(w, sold));
+  const groups = [
+    ...SERIES.map((s) => ({ series: s, items: open.filter((w) => w.series === s.slug) })),
+    { series: undefined, items: open.filter((w) => !w.series) },
+  ].filter((g) => g.items.length > 0);
+  return (
+    <section data-artworks-start className="gallery-lettering mt-12 pb-16">
+      <PinnedHeading title="Available works" />
+      <div className="mx-auto max-w-6xl px-5">
+        <Button asChild variant="lettering" className="ui-control mt-2 h-auto p-0"><Link to="/"><ArrowLeft aria-hidden />All works</Link></Button>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed">
+          These works are available to acquire. Choose one and press Enquire, and I'll reply within a day with the
+          details. Prices include insured delivery worldwide and a certificate of authenticity.{" "}
+          <Link to="/collecting" className="underline underline-offset-4">How collecting works</Link>.
+        </p>
+        {groups.map(({ series, items }) => (
+          <div key={series?.slug ?? "other"} className="mt-16">
+            <div className="mb-6 border-b border-[color:var(--ruling)] pb-3">
+              <h2 className="ui-control">
+                {series ? <Link to="/series/$slug" params={{ slug: series.slug }} className="hover:underline">{series.title}, {series.years}</Link> : "Other works"}
+              </h2>
+              {series?.inquiry && (
+                <p className="mt-2 text-[15px] opacity-80">
+                  The whole album can also be acquired as one work.{" "}
+                  <a href={`mailto:${INBOX}?subject=${encodeURIComponent(series.inquiry.subject)}`} className="underline underline-offset-4" onClick={() => track("inquire_click", { series_id: series.slug, kind: "whole_series" })}>Enquire</a>
+                </p>
+              )}
+            </div>
+            <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
+              {items.map((w) => <WorkTile key={w.slug} w={w} showPrice />)}
+            </div>
+          </div>
+        ))}
+        {open.length === 0 && <p className="mt-12 text-muted-foreground">All works have found homes. <a href={`mailto:${INBOX}`} className="underline underline-offset-4">Write to me</a> about new work.</p>}
+      </div>
+    </section>
+  );
+}
