@@ -39,10 +39,10 @@ function Index() {
     <div>
       {/* Artist's line from the brand bible, in the bottle lettering, between the bottle and the video. */}
       <blockquote className="artist-quote mx-auto mt-8 max-w-6xl px-5 text-center md:mt-12">
-        <p>“The same place feels different when you’re free to leave.”</p>
+        <p>The beauty of things we once wanted to escape</p>
       </blockquote>
       <p className="mx-auto mt-4 max-w-2xl px-5 text-center text-base font-normal leading-relaxed md:text-lg">
-        I make drawings, paintings and films about the places and things that stay with you after you leave, and about what changes when you get to choose how close to come.
+        I make drawings, paintings and films about the beauty of things we once wanted to escape.
       </p>
       <div className="mt-8 md:mt-12"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
