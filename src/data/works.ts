@@ -47,8 +47,7 @@ export const SERIES: Series[] = [
     years: "2025–2026",
     medium: "Vintage paper and textile, colored pencils, ink, shimmer pigment",
     size: "29 × 21 cm to 212 × 138 cm",
-    lead: "strawberry-tree",
-    cover: { src: "/media/works/strawberry-tree-cover.webp", w: 1000, h: 1536 },
+    lead: "home-is-a-place-i-ve-never-been",
     statement: [
       "My great-grandmother talked about an island I had never seen. In 2025 I finally went to Saaremaa to see it for myself, with a film crew, which is not how most people visit relatives.",
       "I drew along the way, on vintage paper, in colored pencil, ink and shimmer pigment: horses, markets, friends, the light at dawn. The island didn't just match her stories. It brought me back to life. It felt as if the sorrows my family had been carrying were finally let go, through me.",
