@@ -11,8 +11,8 @@ import { track, trackPurchaseOnce } from "@/lib/analytics";
 import { artworkLd, canonical, keywordsMeta, workKeywords } from "@/lib/seo";
 import { toast } from "sonner";
 
-/** Paper sizes collectors know: 29 × 21 cm reads as A4. */
-const sizeLabel = (size: string) => (size === "29 × 21 cm" ? `${size} (A4)` : size);
+/** Paper sizes collectors know: 297 × 210 mm reads as A4. */
+const sizeLabel = (size: string) => (size === "297 × 210 mm" || size === "210 × 297 mm" ? `${size} (A4)` : size);
 
 export const Route = createFileRoute("/works/$slug")({
   loader: ({ params }) => {
