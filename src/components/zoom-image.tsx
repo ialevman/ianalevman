@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { ZoomIn, ZoomOut } from "lucide-react";
+import { Minus, Plus, ZoomIn, ZoomOut } from "lucide-react";
 
 type Props = { src: string; full?: string; alt: string; w: number; h: number; className?: string; loading?: "lazy" | "eager" };
 
 /**
  * Artwork image with an in-place loupe: the frame keeps its size, the picture inside it enlarges.
  * Click zooms in at the pointer, moving the mouse (or dragging on touch) travels over the work, click again to zoom out.
- * Zoom goes up to the file's own pixel size (at least 1.5×, at most 6×), so detail stays legible.
+ * While zoomed, the wheel, a two-finger pinch or the +/− buttons set how close to look.
+ * Zoom goes up to the file's own pixel size (at least 2×, at most 6×), so detail stays legible.
  * With `full`, the lighter `src` shows first; once the image is near the screen the full-resolution file
  * loads in the background and replaces it.
  */
@@ -29,50 +30,111 @@ export function ZoomImage({ src, full, alt, w, h, className = "", loading }: Pro
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const dragged = useRef(false);
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ d: number; scale: number } | null>(null);
+  const live = useRef({ zoomed, scale });
+  live.current = { zoomed, scale };
+
+  /** Deepest zoom: the file's own pixel size, at least 2×, at most 6×. */
+  const maxScale = () => {
+    const img = box.current?.querySelector("img");
+    const shown = box.current?.clientWidth || w;
+    return Math.min(6, Math.max(2, (img?.naturalWidth || w) / shown));
+  };
+  /** Sets the zoom level; at 1× or below the picture returns to its normal size. */
+  const zoomTo = (next: number) => {
+    const s = Math.min(maxScale(), next);
+    if (s <= 1.02) { setZoomed(false); setScale(2); return; }
+    setScale(s); setZoomed(true);
+  };
 
   const pointAt = (clientX: number, clientY: number) => {
     const r = box.current!.getBoundingClientRect();
     return { x: Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)), y: Math.min(100, Math.max(0, ((clientY - r.top) / r.height) * 100)) };
   };
 
+  // Mouse wheel / trackpad adjusts the zoom while zoomed in (the page scrolls normally otherwise).
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!live.current.zoomed) return;
+      e.preventDefault();
+      setOrigin(pointAt(e.clientX, e.clientY));
+      zoomTo(live.current.scale * Math.exp(-e.deltaY * 0.0025));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  });
+
   const toggle = (e: ReactMouseEvent) => {
     if (zoomed) { setZoomed(false); return; }
-    const img = box.current?.querySelector("img");
-    const shown = box.current?.clientWidth || w;
-    const natural = img?.naturalWidth || w;
-    setScale(Math.min(6, Math.max(1.5, natural / shown)));
+    setScale(Math.min(2.5, maxScale()));
     setOrigin(pointAt(e.clientX, e.clientY));
     setZoomed(true);
   };
 
-  // Mouse: the view follows the cursor. Touch/pen: drag moves the view.
+  const onControls = (e: { target: EventTarget }) => (e.target as HTMLElement).closest?.(".zoom-controls");
+
+  // Mouse: the view follows the cursor. Touch/pen: one finger drags the view, two fingers pinch the zoom.
   const onPointerMove = (e: ReactPointerEvent) => {
-    if (!zoomed) return;
+    if (!zoomed || onControls(e)) return;
     if (e.pointerType === "mouse") { setOrigin(pointAt(e.clientX, e.clientY)); return; }
+    if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size === 2 && pinch.current) {
+      const [a, b] = [...touches.current.values()];
+      dragged.current = true;
+      zoomTo(Math.max(1, pinch.current.scale * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.current.d)));
+      return;
+    }
     const d = drag.current; if (!d) return;
     if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) dragged.current = true;
     const r = box.current!.getBoundingClientRect();
+    const k = 1 / Math.max(0.2, scale - 1);
     setOrigin({
-      x: Math.min(100, Math.max(0, d.ox - ((e.clientX - d.x) / r.width) * 100 * (1 / (scale - 1)))),
-      y: Math.min(100, Math.max(0, d.oy - ((e.clientY - d.y) / r.height) * 100 * (1 / (scale - 1)))),
+      x: Math.min(100, Math.max(0, d.ox - ((e.clientX - d.x) / r.width) * 100 * k)),
+      y: Math.min(100, Math.max(0, d.oy - ((e.clientY - d.y) / r.height) * 100 * k)),
     });
   };
   const onPointerDown = (e: ReactPointerEvent) => {
+    if (onControls(e)) return;
     dragged.current = false;
-    if (zoomed && e.pointerType !== "mouse") drag.current = { x: e.clientX, y: e.clientY, ox: origin.x, oy: origin.y };
+    if (!zoomed || e.pointerType === "mouse") return;
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size === 2) {
+      const [a, b] = [...touches.current.values()];
+      pinch.current = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), scale };
+      drag.current = null;
+    } else drag.current = { x: e.clientX, y: e.clientY, ox: origin.x, oy: origin.y };
   };
-  const onPointerUp = () => { drag.current = null; };
+  const onPointerUp = (e: ReactPointerEvent) => {
+    touches.current.delete(e.pointerId);
+    if (touches.current.size < 2) pinch.current = null;
+    drag.current = null;
+  };
+
+  const step = (factor: number) => (e: ReactMouseEvent) => { e.stopPropagation(); zoomTo(scale * factor); };
 
   return (
     <div ref={box} role="button" tabIndex={0} aria-pressed={zoomed} aria-label={zoomed ? `Zoom out of ${alt}` : `Zoom into ${alt}`}
       className={`zoom-frame group relative self-start overflow-hidden ${zoomed ? "is-zoomed" : ""}`}
-      onClick={(e) => { if (dragged.current) { dragged.current = false; return; } toggle(e); }}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setScale(2); setOrigin({ x: 50, y: 50 }); setZoomed((z) => !z); } if (e.key === "Escape") setZoomed(false); }}
+      onClick={(e) => { if (onControls(e)) return; if (dragged.current) { dragged.current = false; return; } toggle(e); }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setScale(2); setOrigin({ x: 50, y: 50 }); setZoomed((z) => !z); }
+        if (e.key === "Escape") setZoomed(false);
+        if (zoomed && (e.key === "+" || e.key === "=")) zoomTo(scale * 1.4);
+        if (zoomed && e.key === "-") zoomTo(scale / 1.4);
+      }}
       onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setZoomed(false); }}>
       <img src={shownSrc} alt={alt} width={w} height={h} loading={loading} draggable={false} className={className}
         style={{ transform: zoomed ? `scale(${scale})` : undefined, transformOrigin: `${origin.x}% ${origin.y}%` }} />
       <span aria-hidden className="zoom-badge">{zoomed ? <ZoomOut /> : <ZoomIn />}</span>
+      {zoomed && (
+        <span className="zoom-controls">
+          <button type="button" aria-label="Zoom in" onClick={step(1.4)} disabled={scale >= maxScale() - 0.01}><Plus /></button>
+          <button type="button" aria-label="Zoom out" onClick={step(1 / 1.4)}><Minus /></button>
+        </span>
+      )}
     </div>
   );
 }
