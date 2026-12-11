@@ -9,7 +9,7 @@ import { INBOX } from "@/lib/send-form";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
-const DESCRIPTION = `Original works on paper by ${ARTIST} available from the studio in Tallinn, Estonia. Prices include insured worldwide delivery and a certificate of authenticity.`;
+const DESCRIPTION = `Original paintings and works on paper by ${ARTIST} available from the studio in Tallinn, Estonia. Prices include insured worldwide delivery and a certificate of authenticity.`;
 
 export const Route = createFileRoute("/available")({
   head: () => ({ meta: [
@@ -24,7 +24,10 @@ export const Route = createFileRoute("/available")({
   component: Available,
 });
 
-/** Every work that can be acquired now, grouped by series, with prices. The portfolio pages stay price-free. */
+/** Every work that can be acquired now, grouped by series, with prices. The portfolio pages stay price-free.
+ * Inside a series, works are split by medium under their own divider, so paintings never share a row with paper. */
+const MEDIUM_ORDER = ["Paintings", "Works on Paper", "Video"] as const;
+
 function Available() {
   const sold = useSold();
   const open = works.filter((w) => isForSale(w, sold));
@@ -55,9 +58,18 @@ function Available() {
                 </p>
               )}
             </div>
-            <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
-              {items.map((w) => <WorkTile key={w.slug} w={w} showPrice />)}
-            </div>
+            {MEDIUM_ORDER.map((m) => ({ m, list: items.filter((w) => w.category === m) })).filter((g) => g.list.length > 0).map(({ m, list }, i, all) => (
+              <div key={m} className={i > 0 ? "mt-16" : undefined}>
+                {all.length > 1 && (
+                  <h3 className="ui-control mb-6 flex items-center gap-4 opacity-70">
+                    {m}<span aria-hidden className="h-px flex-1 bg-[color:var(--ruling)]" />
+                  </h3>
+                )}
+                <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
+                  {list.map((w) => <WorkTile key={w.slug} w={w} showPrice />)}
+                </div>
+              </div>
+            ))}
           </div>
         ))}
         {open.length === 0 && <p className="mt-12 text-muted-foreground">All works have found homes. <a href={`mailto:${INBOX}`} className="underline underline-offset-4">Write to me</a> about new work.</p>}
