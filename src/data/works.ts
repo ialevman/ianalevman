@@ -29,6 +29,8 @@ export type Series = {
   slug: string; title: string; years: string; medium: string; size: string;
   /** Slug of the work whose image represents the series. */
   lead: string;
+  /** Image for the series card when the lead work's own image doesn't suit it (e.g. an installation view). */
+  cover?: { src: string; w: number; h: number };
   /** Paragraphs about the series; may be empty until the artist provides a text. */
   statement: string[];
   /** Search-result summary; always names the artist. */
@@ -42,16 +44,18 @@ export const SERIES: Series[] = [
   {
     slug: "home-is-a-place-ive-never-been",
     title: "Home is a place I've never been",
-    years: "2025",
-    medium: "Vintage paper, colored pencils, ink, shimmer pigment",
-    size: "29 × 21 cm",
-    lead: "home-is-a-place-i-ve-never-been",
+    years: "2025–2026",
+    medium: "Vintage paper and textile, colored pencils, ink, shimmer pigment",
+    size: "29 × 21 cm to 212 × 138 cm",
+    lead: "strawberry-tree",
+    cover: { src: "/media/works/strawberry-tree-cover.webp", w: 1000, h: 1536 },
     statement: [
       "My great-grandmother talked about an island I had never seen. In 2025 I finally went to Saaremaa to see it for myself, with a film crew, which is not how most people visit relatives.",
       "I drew along the way, on vintage paper, in colored pencil, ink and shimmer pigment: horses, markets, friends, the light at dawn. The island didn't just match her stories. It brought me back to life. It felt as if the sorrows my family had been carrying were finally let go, through me.",
       "The drawings were made during the production of Masha Bakhtina's documentary of the same name and first shown at Thule Koda, Kuressaare, where the film premiered.",
+      "After the drawings, I wanted to see whether the same language would hold at a larger scale. Strawberry tree carries it onto my grandmother's curtain: the same colored pencil, ink and shimmer pigment, now 212 cm tall.",
     ],
-    description: "Home is a place I've never been, by Iana Levman: drawings on vintage paper made on Saaremaa during the filming of Masha Bakhtina's documentary. Original A4 works for sale.",
+    description: "Home is a place I've never been, by Iana Levman: drawings on vintage paper made on Saaremaa during the filming of Masha Bakhtina's documentary. Continued in 2026 at a large scale on the artist's grandmother's curtain.",
   },
   {
     slug: "cardboard",
@@ -84,7 +88,7 @@ export type Category = (typeof CATEGORIES)[number];
 export const works: Work[] = [
   { slug: "selkie", category: "Video", title: "Selkie", year: 2026, medium: "Short film, currently in post-production", size: "", duration: "30 min", price: "", available: true, onRequest: true, image: "/media/selkie-poster.webp", w: 1600, h: 900, text: "" },
   { slug: "mirror-in-the-mirror", category: "Video", title: "Mirror in the mirror", year: 2026, medium: "Video performance", size: "1920 × 1164", duration: "8 min 56 s", price: "", available: true, onRequest: true, image: "/media/mirror-in-mirror-poster.webp", w: 1600, h: 970, privateVideo: true, text: "A woman in an empty room with a worn, peeling interior talks to her own reflection in a mirror. As her monologue plays, she goes about everyday tasks, and the more habitual the gestures, the more clearly an inner disintegration shows through. The image never stops trembling and is caught in glare. She is never seen directly, only as the reflection of a reflection." },
-  { slug: "strawberry-tree", category: "Paintings", title: "Strawberry tree", year: 2025, medium: "Textile, colored pencils, industrial paint, ink, shimmer pigment", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/strawberry-tree.webp", w: 2400, h: 2604, text: "", extra: [
+  { slug: "strawberry-tree", category: "Paintings", title: "Strawberry tree", year: 2026, medium: "Grandmother's curtain, colored pencils, industrial paint, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/strawberry-tree.webp", w: 2400, h: 2604, text: "", extra: [
     { src: "/media/works/strawberry-tree-detail-1.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the tree" },
     { src: "/media/works/strawberry-tree-detail-2.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the green field and the red line" },
     { src: "/media/works/strawberry-tree-detail-3.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the lower left corner of the window" },

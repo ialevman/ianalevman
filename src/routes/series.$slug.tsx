@@ -3,7 +3,7 @@ import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-route
 import { ArrowLeft } from "lucide-react";
 import { ARTIST, SERIES, seriesWorks, works } from "@/data/works";
 import { PinnedHeading } from "@/components/site-chrome";
-import { WorkTile } from "@/components/work-tile";
+import { WorkTile, seriesMakeup } from "@/components/work-tile";
 import { useSold, isForSale, soldLast } from "@/lib/sold";
 import { track } from "@/lib/analytics";
 import { canonical, keywordsMeta } from "@/lib/seo";
@@ -54,7 +54,7 @@ function SeriesPage() {
       <PinnedHeading title={series.title} />
       <div className="mx-auto max-w-6xl px-5">
         <Button asChild variant="lettering" className="ui-control mt-2 h-auto p-0"><Link to="/"><ArrowLeft aria-hidden />All works</Link></Button>
-        <p className="ui-control mt-6 opacity-70">Series · {series.years} · {all.length} works · {series.size}</p>
+        <p className="ui-control mt-6 opacity-70">Series · {series.years} · {seriesMakeup(all)} · {series.size}</p>
         <div className="series-statement mt-6 max-w-2xl text-lg leading-relaxed">
           {series.statement.map((p, i) => <p key={i}>{p}</p>)}
           {series.inquiry && (
@@ -67,7 +67,7 @@ function SeriesPage() {
         </div>
         {available > 0 && <Link to="/available" className="ui-control mt-12 inline-flex min-h-11 items-center opacity-70 hover:opacity-100">{available} {available === 1 ? "work" : "works"} available →</Link>}
         <div className="mt-8 grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
-          {items.map((w) => <WorkTile key={w.slug} w={w} />)}
+          {items.map((w) => <div key={w.slug} className={w.category === "Paintings" ? "md:col-span-2 md:max-w-[66%]" : undefined}><WorkTile w={w} /></div>)}
         </div>
               </div>
     </section>
