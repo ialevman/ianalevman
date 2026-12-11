@@ -65,26 +65,37 @@ function Index() {
         </div>
         </StickyBar>
 
-        {/* Even two-column grid, grouped by medium: video first, then works on paper. */}
+        {/* "All" shows bodies of work first (one card per series), then works outside a series by medium.
+            A medium tab is a quick filter: every work of that medium, each tile naming its series. */}
         <div className="mx-auto mt-12 max-w-6xl px-5">
-          {CATEGORIES.filter((c) => tab === "All" || tab === c).map((c) => {
-            // Works that belong to a series are shown as one series card; the series page lists them.
-            const inCategory = list.filter((w) => w.category === c);
-            const series = SERIES.map((sr) => ({ sr, members: inCategory.filter((w) => w.series === sr.slug) })).filter((x) => x.members.length > 0);
-            const items = inCategory.filter((w) => !w.series);
-            if (items.length === 0 && series.length === 0) return null;
-            return (
-              <div key={c} className="mb-24">
-                {tab === "All" && <h2 className="ui-control mb-6 border-b border-[color:var(--ruling)] pb-3">{c}</h2>}
+          {tab === "All" ? (
+            <>
+              <div className="mb-24">
+                <h2 className="ui-control mb-6 border-b border-[color:var(--ruling)] pb-3">Series</h2>
                 <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
-                  {series.map(({ sr, members }) => (
-                    <SeriesCard key={sr.slug} series={sr} count={members.length} lead={works.find((w) => w.slug === sr.lead) ?? members[0]!} />
+                  {SERIES.map((sr) => ({ sr, members: works.filter((w) => w.series === sr.slug) })).filter((x) => x.members.length > 0).map(({ sr, members }) => (
+                    <SeriesCard key={sr.slug} series={sr} members={members} lead={works.find((w) => w.slug === sr.lead) ?? members[0]!} />
                   ))}
-                  {items.map((w) => <WorkTile key={w.slug} w={w} />)}
                 </div>
               </div>
-            );
-          })}
+              {CATEGORIES.map((c) => {
+                const items = works.filter((w) => w.category === c && !w.series);
+                if (items.length === 0) return null;
+                return (
+                  <div key={c} className="mb-24">
+                    <h2 className="ui-control mb-6 border-b border-[color:var(--ruling)] pb-3">{c}</h2>
+                    <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
+                      {items.map((w) => <WorkTile key={w.slug} w={w} />)}
+                    </div>
+                  </div>
+                );
+              })}
+            </>
+          ) : (
+            <div className="mb-24 grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
+              {list.map((w) => <WorkTile key={w.slug} w={w} showSeries />)}
+            </div>
+          )}
           {list.length === 0 && <p className="text-muted-foreground">No works here yet.</p>}
         </div>
       </section>
