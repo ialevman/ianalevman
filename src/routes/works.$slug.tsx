@@ -86,10 +86,10 @@ function WorkPage() {
             </span>
           </a>
         ) : (
-          <ZoomImage src={work.image} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
+          <ZoomImage src={work.image} full={work.full} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
         )}
         {work.extra?.map((p) => (
-          <ZoomImage key={p.src} src={p.src} alt={p.alt} w={p.w} h={p.h} loading="lazy" className="h-auto w-full" />
+          <ZoomImage key={p.src} src={p.src} full={p.full} alt={p.alt} w={p.w} h={p.h} loading="lazy" className="h-auto w-full" />
         ))}
       </div>
       <aside className={wide ? "flex flex-col items-start" : "md:sticky md:top-10 md:self-start"}>

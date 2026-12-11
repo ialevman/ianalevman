@@ -1,15 +1,29 @@
-import { useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
 
-type Props = { src: string; alt: string; w: number; h: number; className?: string; loading?: "lazy" | "eager" };
+type Props = { src: string; full?: string; alt: string; w: number; h: number; className?: string; loading?: "lazy" | "eager" };
 
 /**
  * Artwork image with an in-place loupe: the frame keeps its size, the picture inside it enlarges.
  * Click zooms in at the pointer, moving the mouse (or dragging on touch) travels over the work, click again to zoom out.
- * Zoom goes up to the file's own pixel size (at least 1.5×, at most 3×), so detail stays legible.
+ * Zoom goes up to the file's own pixel size (at least 1.5×, at most 6×), so detail stays legible.
+ * With `full`, the lighter `src` shows first; once the image is near the screen the full-resolution file
+ * loads in the background and replaces it.
  */
-export function ZoomImage({ src, alt, w, h, className = "", loading }: Props) {
+export function ZoomImage({ src, full, alt, w, h, className = "", loading }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const [shownSrc, setShownSrc] = useState(src);
+  useEffect(() => {
+    setShownSrc(src);
+    if (!full || !box.current) return;
+    let done = false;
+    const load = () => { const im = new Image(); im.onload = () => { if (!done) setShownSrc(full); }; im.src = full; };
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: "400px" });
+    io.observe(box.current);
+    return () => { done = true; io.disconnect(); };
+  }, [src, full]);
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(2);
   const [origin, setOrigin] = useState({ x: 50, y: 50 });
@@ -26,7 +40,7 @@ export function ZoomImage({ src, alt, w, h, className = "", loading }: Props) {
     const img = box.current?.querySelector("img");
     const shown = box.current?.clientWidth || w;
     const natural = img?.naturalWidth || w;
-    setScale(Math.min(3, Math.max(1.5, natural / shown)));
+    setScale(Math.min(6, Math.max(1.5, natural / shown)));
     setOrigin(pointAt(e.clientX, e.clientY));
     setZoomed(true);
   };
@@ -56,7 +70,7 @@ export function ZoomImage({ src, alt, w, h, className = "", loading }: Props) {
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setScale(2); setOrigin({ x: 50, y: 50 }); setZoomed((z) => !z); } if (e.key === "Escape") setZoomed(false); }}
       onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setZoomed(false); }}>
-      <img src={src} alt={alt} width={w} height={h} loading={loading} draggable={false} className={className}
+      <img src={shownSrc} alt={alt} width={w} height={h} loading={loading} draggable={false} className={className}
         style={{ transform: zoomed ? `scale(${scale})` : undefined, transformOrigin: `${origin.x}% ${origin.y}%` }} />
       <span aria-hidden className="zoom-badge">{zoomed ? <ZoomOut /> : <ZoomIn />}</span>
     </div>

@@ -12,7 +12,9 @@ export type Work = {
   /** Where the work was exhibited, shown with its facts (e.g. "Thule Koda, Kuressaare, 2025"). */
   shown?: string;
   /** Additional photos shown under the main image on the detail page (e.g. framed views). */
-  extra?: { src: string; w: number; h: number; alt: string }[];
+  extra?: { src: string; w: number; h: number; alt: string; full?: string }[];
+  /** Full-resolution file loaded on the work page after the lighter `image` is shown, for close looking. */
+  full?: string;
   /** Video work behind a password: the file URL comes from the server after unlocking; `image` is the poster. */
   privateVideo?: boolean;
   /** Video file played on the work page instead of the image (`image` is the poster). */
@@ -88,20 +90,20 @@ export const works: Work[] = [
   { slug: "selkie", category: "Video", title: "Selkie", year: 2026, medium: "Short film, currently in post-production", size: "", duration: "30 min", price: "", available: true, onRequest: true, image: "/media/selkie-poster.webp", w: 1600, h: 900, text: "" },
   { slug: "mirror-in-the-mirror", category: "Video", title: "Mirror in the mirror", year: 2026, medium: "Video performance", size: "1920 × 1164", duration: "8 min 56 s", price: "", available: true, onRequest: true, image: "/media/mirror-in-mirror-poster.webp", w: 1600, h: 970, privateVideo: true, text: "A woman in an empty room with a worn, peeling interior talks to her own reflection in a mirror. As her monologue plays, she goes about everyday tasks, and the more habitual the gestures, the more clearly an inner disintegration shows through. The image never stops trembling and is caught in glare. She is never seen directly, only as the reflection of a reflection." },
   { slug: "strawberry-tree", category: "Paintings", title: "Strawberry tree", year: 2026, medium: "Grandmother's curtain, colored pencils, industrial paint, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/strawberry-tree.webp", w: 2400, h: 2604, text: "", extra: [
-    { src: "/media/works/strawberry-tree-detail-1.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the tree" },
-    { src: "/media/works/strawberry-tree-detail-2.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the green field and the red line" },
-    { src: "/media/works/strawberry-tree-detail-3.webp", w: 2000, h: 3000, alt: "Strawberry tree, detail: the lower left corner of the window" },
+    { src: "/media/works/strawberry-tree-detail-1.webp", full: "/media/works/strawberry-tree-detail-1-full.webp", w: 1600, h: 2400, alt: "Strawberry tree, detail: the tree" },
+    { src: "/media/works/strawberry-tree-detail-2.webp", full: "/media/works/strawberry-tree-detail-2-full.webp", w: 1600, h: 2400, alt: "Strawberry tree, detail: the green field and the red line" },
+    { src: "/media/works/strawberry-tree-detail-3.webp", full: "/media/works/strawberry-tree-detail-3-full.webp", w: 1600, h: 2400, alt: "Strawberry tree, detail: the lower left corner of the window" },
   ] },
-  { slug: "friends-2026", category: "Paintings", title: "Friends", year: 2026, medium: "Grandmother's curtain, colored pencils, industrial paint, engobe, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/friends-painting.webp", w: 2400, h: 2605, text: "", extra: [
-    { src: "/media/works/friends-painting-detail-1.webp", w: 2000, h: 3000, alt: "Friends, detail: the man in the tall hat" },
-    { src: "/media/works/friends-painting-detail-2.webp", w: 2000, h: 3000, alt: "Friends, detail: the man with the yellow collar" },
-    { src: "/media/works/friends-painting-detail-3.webp", w: 2000, h: 3000, alt: "Friends, detail: the book and the yellow hands" },
-    { src: "/media/works/friends-painting-detail-4.webp", w: 2000, h: 3000, alt: "Friends, detail: both figures and the middle band" },
+  { slug: "friends-2026", category: "Paintings", title: "Friends", year: 2026, medium: "Grandmother's curtain, colored pencils, industrial paint, engobe, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/friends-painting.webp", full: "/media/works/friends-painting-full.webp", w: 1600, h: 1737, text: "", extra: [
+    { src: "/media/works/friends-painting-detail-1.webp", full: "/media/works/friends-painting-detail-1-full.webp", w: 1600, h: 2400, alt: "Friends, detail: the man in the tall hat" },
+    { src: "/media/works/friends-painting-detail-2.webp", full: "/media/works/friends-painting-detail-2-full.webp", w: 1600, h: 2400, alt: "Friends, detail: the man with the yellow collar" },
+    { src: "/media/works/friends-painting-detail-3.webp", full: "/media/works/friends-painting-detail-3-full.webp", w: 1600, h: 2400, alt: "Friends, detail: the book and the yellow hands" },
+    { src: "/media/works/friends-painting-detail-4.webp", full: "/media/works/friends-painting-detail-4-full.webp", w: 1600, h: 2400, alt: "Friends, detail: both figures and the middle band" },
   ] },
-  { slug: "rainbow", category: "Paintings", title: "Rainbow", year: 2026, medium: "Grandmother's curtain, colored pencils, industrial paint, bleach, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/rainbow.webp", w: 2400, h: 2605, text: "", extra: [
-    { src: "/media/works/rainbow-detail-1.webp", w: 2000, h: 3000, alt: "Rainbow, detail: the dark field meeting the blue" },
-    { src: "/media/works/rainbow-detail-2.webp", w: 2000, h: 3000, alt: "Rainbow, detail: the rainbow line" },
-    { src: "/media/works/rainbow-detail-3.webp", w: 2000, h: 3000, alt: "Rainbow, detail: the lower edge of the dark shape" },
+  { slug: "rainbow", category: "Paintings", title: "Rainbow", year: 2026, medium: "Grandmother's curtain, colored pencils, industrial paint, bleach, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "212 × 138 cm", price: "€2,400", available: true, image: "/media/works/rainbow.webp", full: "/media/works/rainbow-full.webp", w: 1600, h: 1736, text: "", extra: [
+    { src: "/media/works/rainbow-detail-1.webp", full: "/media/works/rainbow-detail-1-full.webp", w: 1600, h: 2400, alt: "Rainbow, detail: the dark field meeting the blue" },
+    { src: "/media/works/rainbow-detail-2.webp", full: "/media/works/rainbow-detail-2-full.webp", w: 1600, h: 2400, alt: "Rainbow, detail: the rainbow line" },
+    { src: "/media/works/rainbow-detail-3.webp", full: "/media/works/rainbow-detail-3-full.webp", w: 1600, h: 2400, alt: "Rainbow, detail: the lower edge of the dark shape" },
   ] },
   { slug: "home-is-a-place-ive-never-been", category: "Video", title: "Home is a place I've never been", year: 2025, medium: "Documentary film (dir. Masha Bakhtina), with Iana Levman", size: "", duration: "30 min", price: "", available: true, onRequest: true, image: "/media/home-film-poster.webp", w: 900, h: 506, watch: { label: "Watch on Jupiter TV", url: "https://jupiter.err.ee/1609988167/kodu-on-koht-kus-ma-kunagi-olnud-ei-ole" }, text: "A documentary about searching for roots and belonging: Iana grew up in Vladivostok, far from Estonia, and follows her great-grandmother's stories back to Saaremaa. Premiered at Thule Koda, Kuressaare, in 2025; screened at Sõprus Cinema, Tallinn, and broadcast on ERR Jupiter and ETV+." },
   { slug: "as-it-was", category: "Video", title: "As it was", year: 2025, medium: "Video performance", size: "1280 × 720", duration: "3 min 16 s", price: "", available: true, onRequest: true, image: "/media/as-it-was-poster.webp", w: 1280, h: 720, video: "/media/as-it-was.mp4", text: "A table covered with a stained old cloth and everyday things. One by one the objects are removed, the cloth is replaced with a clean white one, and everything is returned just as it was. Nothing in the past has changed, yet everything looks different." },
