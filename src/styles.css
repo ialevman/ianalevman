@@ -511,7 +511,7 @@
 .shipping-row { grid-template-columns: 15rem 1fr; }
 .series-card {
   position: relative; display: grid; gap: 24px; align-items: center; overflow: hidden;
-  padding: 20px; border: 1px solid var(--ruling); border-radius: 0;
+  padding: 20px; border: 0; border-radius: 0;
   background: #fff;
   transition: background-color 300ms ease, box-shadow 300ms ease;
 }
@@ -556,7 +556,7 @@
 .consent-bar p { flex: 1 1 260px; }
 .artist-quote p {
   font-family: var(--font-bottle-label); font-weight: 400; color: var(--bottle-name-ink);
-  font-size: clamp(13px, 1.65vw, 22px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: balance;
+  font-size: clamp(12px, 1.5vw, 20px); line-height: 1.35; letter-spacing: -0.01em; text-wrap: balance;
 }
 /* One line on a computer, at most two on a phone. */
 @media (min-width: 900px) { .artist-quote p { white-space: nowrap; } }

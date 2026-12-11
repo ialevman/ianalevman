@@ -39,7 +39,7 @@ function Index() {
     <div>
       {/* Artist's line, in the red bottle lettering, between the bottle and the video. */}
       <blockquote className="artist-quote mx-auto mt-8 max-w-6xl px-5 text-center md:mt-12">
-        <p>I make drawings, paintings and films about the beauty of things we once wanted to escape.</p>
+        <p>I make drawings, paintings and moving image works about the beauty of things we once wanted to escape.</p>
       </blockquote>
       <div className="mt-8 md:mt-12"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
@@ -54,10 +54,10 @@ function Index() {
           <div role="tablist" aria-label="Work categories" className="flex flex-wrap gap-x-4 gap-y-0 md:gap-x-6">
             {(["All", ...CATEGORIES] as Tab[]).map((t) => (
               <Button variant="lettering" key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                className={`ui-control h-auto min-h-11 whitespace-normal p-0 ${tab === t ? "underline decoration-1 underline-offset-[6px]" : "opacity-60 hover:opacity-100"}`}>{t}</Button>
+                className={`ui-control h-auto min-h-11 whitespace-normal p-0 text-foreground transition-colors hover:text-[color:var(--action-ink)] hover:opacity-100 ${tab === t ? "underline decoration-1 underline-offset-[6px]" : ""}`}>{t}</Button>
             ))}
           </div>
-          <Link to="/available" className="ui-control min-h-11 inline-flex items-center opacity-60 hover:opacity-100">Available works →</Link>
+          <Link to="/available" className="ui-control inline-flex min-h-11 items-center text-foreground transition-colors hover:text-[color:var(--action-ink)]">Available works →</Link>
         </div>
         </div>
         </StickyBar>
