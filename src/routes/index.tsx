@@ -39,7 +39,7 @@ function Index() {
     <div>
       {/* Artist's line, in the red bottle lettering, between the bottle and the video. */}
       <blockquote className="artist-quote mx-auto mt-8 max-w-6xl px-5 text-center md:mt-12">
-        <p>I make drawings, paintings and moving image works about the beauty of things we once wanted to escape.</p>
+        <p>I make drawings, paintings and videos about the beauty of things we once wanted to escape.</p>
       </blockquote>
       <div className="mt-8 md:mt-12"><HeroVideo /></div>
       <p className="mx-auto mt-4 max-w-6xl px-5 text-center font-normal text-sm md:text-base" style={{ fontFamily: "var(--font-bottle-label)" }}>
