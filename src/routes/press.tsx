@@ -15,7 +15,7 @@ export const Route = createFileRoute("/press")({
   component: Press,
 });
 
-/** Each publication shown as a newspaper cutting: outlet and date as the kicker, the outlet's own preview image, headline, lead. */
+/** Each publication on a squared notebook sheet: outlet and date, the outlet's own preview image, headline, lead. */
 function Press() {
   return (
     /* Same hand-off as the Artworks gallery: when this section reaches the top, the bottle hides and "Press" stays pinned. */
