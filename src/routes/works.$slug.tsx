@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { unlockVideo } from "@/lib/private-video";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { works, ARTIST, SERIES, printOf } from "@/data/works";
-import { PrintSheet } from "@/components/work-tile";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { works, ARTIST, SERIES } from "@/data/works";
 import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ZoomImage } from "@/components/zoom-image";
-import { useSold, isForSale, remaining } from "@/lib/sold";
+import { useSold, isForSale } from "@/lib/sold";
 import { track, trackPurchaseOnce } from "@/lib/analytics";
 import { artworkLd, canonical, keywordsMeta, workKeywords } from "@/lib/seo";
 import { toast } from "sonner";
@@ -17,19 +16,19 @@ const sizeLabel = (size: string) => (size === "29 × 21 cm" ? `${size} (A4)` : s
 
 export const Route = createFileRoute("/works/$slug")({
   loader: ({ params }) => {
+    // Signed prints were taken down; their old addresses lead to the original drawing.
+    if (params.slug.startsWith("print-")) throw redirect({ to: "/works/$slug", params: { slug: params.slug.slice(6) }, statusCode: 301 });
     const work = works.find((w) => w.slug === params.slug);
     if (!work) throw notFound();
     return { work };
   },
   head: ({ loaderData }) => {
     const w = loaderData?.work;
-    const kind = w?.category === "Video" ? "video" : w?.category === "Prints" ? "signed print" : "work on paper";
+    const kind = w?.category === "Video" ? "video" : "work on paper";
     const t = w ? `${w.title} (${w.year}) — ${kind} by ${ARTIST}, contemporary artist` : "Work not found";
     const offer = !w || !w.price || !w.available || w.onRequest
       ? ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`
-      : w.category === "Prints"
-        ? ` Signed print of a drawing by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${w.price}, delivery worldwide included.`
-        : ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${w.price}, insured worldwide shipping and certificate of authenticity included.`;
+      : ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${w.price}, insured worldwide shipping and certificate of authenticity included.`;
     const d = w ? [w.medium, w.size && sizeLabel(w.size), w.duration].filter(Boolean).join(", ") + (w.text ? `. ${w.text}` : ".") + (w.shown ? ` Shown at ${w.shown}.` : "") + offer : "This work could not be found.";
     return {
       meta: [
@@ -69,9 +68,6 @@ function WorkPage() {
   const series = SERIES.find((s) => s.slug === work.series);
   const sold = useSold();
   const forSale = isForSale(work, sold);
-  const isPrint = work.category === "Prints";
-  const original = isPrint ? works.find((w) => w.slug === work.printOf) : undefined;
-  const print = isPrint ? undefined : printOf(work.slug);
   // Video works: the action button sits level with the bottom of the player.
   const wide = work.category === "Video";
   return (
@@ -90,7 +86,7 @@ function WorkPage() {
             </span>
           </a>
         ) : (
-          isPrint ? <PrintSheet w={work} /> : <ZoomImage src={work.image} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
+          <ZoomImage src={work.image} alt={work.title} w={work.w} h={work.h} className="fade-in h-auto w-full" />
         )}
         {work.extra?.map((p) => (
           <ZoomImage key={p.src} src={p.src} alt={p.alt} w={p.w} h={p.h} loading="lazy" className="h-auto w-full" />
@@ -114,20 +110,19 @@ function WorkPage() {
           <span>{work.medium}</span>
           {work.category === "Works on Paper" && <span>Delivered unframed</span>}
           {work.shown && <span>Shown at {work.shown}</span>}
-          {original && <Link to="/works/$slug" params={{ slug: original.slug }} className="raw-link">Print of the original drawing</Link>}
-          {print && isForSale(print, sold) && <Link to="/works/$slug" params={{ slug: print.slug }} className="raw-link">Also as a signed print, {print.price}</Link>}
         </div>
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
             <AcquireSheet work={work} />
           ) : forSale ? (
             <>
-              <p className="text-xl font-medium">{work.price}</p>
-              <p className="ui-control mb-5 mt-1 opacity-70">Delivery included{isPrint ? ` · ${remaining(work, sold)} left` : ""}</p>
+              {/* Gallery-style: a quiet availability line, then one enquiry button. */}
+              <p className="ui-control mb-5"><span className="opacity-70">Available · </span>{work.price}</p>
               <AcquireSheet work={work} />
+              <Link to="/collecting" className="ui-control mt-4 block opacity-70 hover:opacity-100">How collecting works →</Link>
             </>
           ) : (
-            <p className="ui-control">{isPrint ? "Sold out" : "Sold"}</p>
+            <p className="ui-control">Sold</p>
           )}
         </div>
       </aside>

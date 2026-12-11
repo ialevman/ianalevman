@@ -3,7 +3,7 @@ import { SERIES, works } from "@/data/works";
 
 // Built from the same data as the gallery, so a new work or series appears here without extra steps.
 const SITE = "https://art.ianalevman.com";
-const PAGES = ["/", "/about", "/cv", "/press", "/shipping"];
+const PAGES = ["/", "/about", "/cv", "/press", "/available", "/collecting"];
 
 export function sitemapXml(): string {
   const paths = [

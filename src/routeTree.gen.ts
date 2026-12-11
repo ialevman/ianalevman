@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AvailableRouteImport } from './routes/available'
+import { Route as CollectingRouteImport } from './routes/collecting'
 import { Route as CvRouteImport } from './routes/cv'
 import { Route as PressRouteImport } from './routes/press'
 import { Route as ShippingRouteImport } from './routes/shipping'
@@ -26,6 +28,16 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvailableRoute = AvailableRouteImport.update({
+  id: '/available',
+  path: '/available',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectingRoute = CollectingRouteImport.update({
+  id: '/collecting',
+  path: '/collecting',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CvRoute = CvRouteImport.update({
@@ -62,6 +74,8 @@ const WorksSlugRoute = WorksSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/available': typeof AvailableRoute
+  '/collecting': typeof CollectingRoute
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
@@ -72,6 +86,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/available': typeof AvailableRoute
+  '/collecting': typeof CollectingRoute
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
@@ -83,6 +99,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/available': typeof AvailableRoute
+  '/collecting': typeof CollectingRoute
   '/cv': typeof CvRoute
   '/press': typeof PressRoute
   '/shipping': typeof ShippingRoute
@@ -95,6 +113,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/available'
+    | '/collecting'
     | '/cv'
     | '/press'
     | '/shipping'
@@ -105,6 +125,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/available'
+    | '/collecting'
     | '/cv'
     | '/press'
     | '/shipping'
@@ -115,6 +137,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/available'
+    | '/collecting'
     | '/cv'
     | '/press'
     | '/shipping'
@@ -126,6 +150,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AvailableRoute: typeof AvailableRoute
+  CollectingRoute: typeof CollectingRoute
   CvRoute: typeof CvRoute
   PressRoute: typeof PressRoute
   ShippingRoute: typeof ShippingRoute
@@ -148,6 +174,20 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/available': {
+      id: '/available'
+      path: '/available'
+      fullPath: '/available'
+      preLoaderRoute: typeof AvailableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collecting': {
+      id: '/collecting'
+      path: '/collecting'
+      fullPath: '/collecting'
+      preLoaderRoute: typeof CollectingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cv': {
@@ -198,6 +238,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AvailableRoute: AvailableRoute,
+  CollectingRoute: CollectingRoute,
   CvRoute: CvRoute,
   PressRoute: PressRoute,
   ShippingRoute: ShippingRoute,

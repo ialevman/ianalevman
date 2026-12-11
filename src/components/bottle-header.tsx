@@ -12,7 +12,6 @@ const NAV = [
   { to: "/cv", label: "CV", exact: false },
   { to: "/about", label: "About", exact: false },
   { to: "/press", label: "Press", exact: false },
-  { to: "/shipping", label: "Shipping", exact: false },
 ] as const;
 
 function NavItem({ to, label, exact, className = "bottle-label-link", onClick }: { to: (typeof NAV)[number]["to"]; label: string; exact: boolean; className?: string; onClick?: () => void }) {

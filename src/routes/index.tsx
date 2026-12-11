@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { works, CATEGORIES, SERIES, type Category } from "@/data/works";
 import { CollectorsSignup, StickyBar } from "@/components/site-chrome";
 import { WorkTile, SeriesCard } from "@/components/work-tile";
@@ -10,9 +10,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Iana Levman — Contemporary Artist, Tallinn, Estonia" },
-      { name: "description", content: "Drawings, works on paper and artist films by Iana Levman, a contemporary artist based in Tallinn, exploring home, memory and belonging. Original A4 drawings for sale, shipped worldwide." },
+      { name: "description", content: "Drawings, works on paper and artist films by Iana Levman, a contemporary artist based in Tallinn, exploring home, memory and belonging. Original works available from the studio." },
       { property: "og:title", content: "Iana Levman — Contemporary Artist, Tallinn, Estonia" },
-      { property: "og:description", content: "Drawings, works on paper and artist films by Iana Levman, a contemporary artist based in Tallinn, exploring home, memory and belonging. Original A4 drawings for sale, shipped worldwide." },
+      { property: "og:description", content: "Drawings, works on paper and artist films by Iana Levman, a contemporary artist based in Tallinn, exploring home, memory and belonging. Original works available from the studio." },
       { property: "og:type", content: "website" },
       keywordsMeta(),
       { name: "twitter:card", content: "summary_large_image" },
@@ -60,6 +60,7 @@ function Index() {
                 className={`ui-control h-auto min-h-11 whitespace-normal p-0 ${tab === t ? "underline decoration-1 underline-offset-[6px]" : "opacity-60 hover:opacity-100"}`}>{t}</Button>
             ))}
           </div>
+          <Link to="/available" className="ui-control min-h-11 inline-flex items-center opacity-60 hover:opacity-100">Available works →</Link>
         </div>
         </div>
         </StickyBar>

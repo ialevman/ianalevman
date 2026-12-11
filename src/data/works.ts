@@ -23,10 +23,6 @@ export type Work = {
   onRequest?: boolean;
   /** Slug of the series this work belongs to (see SERIES). */
   series?: string;
-  /** How many copies can be sold (prints); originals are one of a kind. */
-  stock?: number;
-  /** For a print: slug of the original it reproduces. */
-  printOf?: string;
 };
 
 export type Series = {
@@ -82,7 +78,7 @@ export const seriesWorks = (slug: string) => works.filter((w) => w.series === sl
 
 export const ARTIST = "Iana Levman";
 
-export const CATEGORIES = ["Video", "Works on Paper", "Prints"] as const;
+export const CATEGORIES = ["Video", "Works on Paper"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const works: Work[] = [
@@ -144,28 +140,3 @@ export const works: Work[] = [
   { slug: "blue-houses", category: "Works on Paper", title: "Blue houses", year: 2025, medium: "Vintage paper, colored pencils, ink, shimmer pigment", series: "home-is-a-place-ive-never-been", size: "21 × 29 cm", price: "€280", available: true, image: "/media/works/blue-houses.webp", w: 1236, h: 881, text: "", shown: "Thule Koda, Kuressaare, 2025" },
 ];
 
-/** Signed prints, 40 × 50 cm, delivery included. Each reproduces an original from the list above. */
-const PRINTS: { of: string; stock: number }[] = [
-  { of: "red-horses-at-dawn", stock: 2 },
-  { of: "vegetables-at-the-market", stock: 3 },
-  { of: "kitchen-window", stock: 3 },
-  { of: "saaremaa-forest", stock: 3 },
-  { of: "delicacies", stock: 3 },
-  { of: "home-is-a-place-i-ve-never-been", stock: 3 },
-  { of: "narcissi", stock: 3 },
-  { of: "blue-houses", stock: 3 },
-];
-
-for (const p of PRINTS) {
-  const o = works.find((w) => w.slug === p.of);
-  if (!o) continue;
-  works.push({
-    slug: `print-${o.slug}`, category: "Prints", title: o.title, year: o.year,
-    medium: "Signed print", size: o.w > o.h ? "50 × 40 cm" : "40 × 50 cm",
-    price: "€20", available: true, stock: p.stock, printOf: o.slug,
-    image: o.image, w: o.w, h: o.h, text: "",
-  });
-}
-
-/** The print of an original, if there is one. */
-export const printOf = (slug: string) => works.find((w) => w.printOf === slug);
