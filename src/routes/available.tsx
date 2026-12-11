@@ -61,9 +61,7 @@ function Available() {
             {MEDIUM_ORDER.map((m) => ({ m, list: items.filter((w) => w.category === m) })).filter((g) => g.list.length > 0).map(({ m, list }, i, all) => (
               <div key={m} className={i > 0 ? "mt-16" : undefined}>
                 {all.length > 1 && (
-                  <h3 className="ui-control mb-6 flex items-center gap-4 opacity-70">
-                    {m}<span aria-hidden className="h-px flex-1 bg-[color:var(--ruling)]" />
-                  </h3>
+                  <h3 className="mb-5 text-[13px] uppercase tracking-[0.08em] opacity-60">{m}</h3>
                 )}
                 <div className="grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
                   {list.map((w) => <WorkTile key={w.slug} w={w} showPrice />)}
