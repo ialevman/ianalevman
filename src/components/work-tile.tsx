@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { SERIES, type Series, type Work } from "@/data/works";
+import { SERIES, albumOf, type Series, type Work } from "@/data/works";
 import { Label } from "@/components/site-chrome";
 import { useSold, isSold } from "@/lib/sold";
 
 /**
  * One artwork in the two-column gallery grid (home, series and Available works pages).
+ * Title, then "year · size", then the medium on its own line.
  * The price shows only where asked for (`showPrice`), so the portfolio pages stay price-free.
  */
 export function WorkTile({ w, showPrice = false, showSeries = false }: { w: Work; showPrice?: boolean; showSeries?: boolean }) {
@@ -16,10 +17,11 @@ export function WorkTile({ w, showPrice = false, showSeries = false }: { w: Work
         className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
         <span className="text-[15px] font-normal group-hover:underline">{w.title}</span>
-        <Label className="gallery-caption">{w.year}{sold ? " · Sold" : ""}{showPrice && !sold && w.price ? ` · ${w.price}` : ""}</Label>
+        {sold ? <Label className="gallery-caption">Sold</Label> : showPrice && w.price && !albumOf(w) ? <Label className="gallery-caption">{w.price}</Label> : null}
       </div>
+      <Label className="gallery-caption mt-1">{[w.year, w.size || w.duration].filter(Boolean).join(" · ")}</Label>
+      {w.medium && <Label className="gallery-caption mt-1">{w.medium}</Label>}
       {showSeries && w.series && <Label className="gallery-caption mt-1">From the series {SERIES.find((s) => s.slug === w.series)?.title}</Label>}
-      {showPrice && <Label className="gallery-caption mt-1">{[w.medium, w.size].filter(Boolean).join(", ")}</Label>}
     </Link>
   );
 }

@@ -554,6 +554,11 @@
 .zoom-frame:hover .zoom-badge, .zoom-frame:focus-visible .zoom-badge, .zoom-frame.is-zoomed .zoom-badge { opacity: 1; transform: scale(1); }
 @media (hover: none) { .zoom-badge { opacity: 0.85; transform: scale(1); } }
 .zoom-frame:focus-visible { outline: 2px solid var(--action-ink); outline-offset: 4px; }
+/* Until the picture arrives: a soft pulsing ground and a small spinner, so a slow phone shows it is loading. */
+.zoom-frame.is-loading { background: #ecebe6; animation: zoom-pulse 1.4s ease-in-out infinite; }
+@keyframes zoom-pulse { 50% { background: #f6f5f1; } }
+.zoom-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--action-ink); opacity: 0.6; pointer-events: none; }
+.zoom-loading svg { width: 28px; height: 28px; }
 .zoom-controls { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 8px; cursor: default; }
 .zoom-controls button {
   display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 999px;

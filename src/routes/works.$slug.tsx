@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { unlockVideo } from "@/lib/private-video";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { works, ARTIST, SERIES } from "@/data/works";
+import { works, ARTIST, SERIES, albumOf } from "@/data/works";
+import { INBOX } from "@/lib/send-form";
 import { AcquireSheet } from "@/components/acquire-sheet";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/works/$slug")({
     const w = loaderData?.work;
     const kind = w?.category === "Video" ? "video" : w?.category === "Paintings" ? "painting on textile" : "work on paper";
     const t = w ? `${w.title} (${w.year}) — ${kind} by ${ARTIST}, contemporary artist` : "Work not found";
-    const offer = !w || !w.price || !w.available || w.onRequest
+    const offer = !w || !w.price || !w.available || w.onRequest || albumOf(w)
       ? ` By ${ARTIST}, contemporary artist based in Tallinn, Estonia.`
       : ` Original artwork by ${ARTIST}, contemporary artist in Tallinn, Estonia. ${w.price}, insured worldwide shipping and certificate of authenticity included.`;
     const d = w ? [w.medium, w.size && sizeLabel(w.size), w.duration].filter(Boolean).join(", ") + (w.text ? `. ${w.text}` : ".") + (w.shown ? ` Shown at ${w.shown}.` : "") + offer : "This work could not be found.";
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/works/$slug")({
         { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary_large_image" },
         ...(loaderData ? [keywordsMeta(workKeywords(loaderData.work))] : []),
       ],
-      ...(loaderData ? { links: [canonical(`/works/${loaderData.work.slug}`)], scripts: [artworkLd(loaderData.work, loaderData.work.available && !loaderData.work.onRequest)] } : {}),
+      ...(loaderData ? { links: [canonical(`/works/${loaderData.work.slug}`)], scripts: [artworkLd(loaderData.work, loaderData.work.available && !loaderData.work.onRequest && !albumOf(loaderData.work))] } : {}),
     };
   },
   notFoundComponent: () => (
@@ -114,6 +115,8 @@ function WorkPage() {
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
             <AcquireSheet work={work} />
+          ) : albumOf(work) ? (
+            <AlbumOffer series={albumOf(work)!} />
           ) : forSale ? (
             <>
               {/* Gallery-style: a quiet availability line, then one enquiry button. */}
@@ -127,6 +130,19 @@ function WorkPage() {
         </div>
       </aside>
     </div>
+  );
+}
+
+/** For a series sold only as one album: the album's size and price, and one enquiry link. */
+function AlbumOffer({ series }: { series: NonNullable<ReturnType<typeof albumOf>> }) {
+  return (
+    <>
+      <p className="ui-control mb-2 opacity-70">Sold only as the whole {series.title} album</p>
+      <p className="ui-control mb-5">{series.album!.pages} drawings · {series.album!.price}</p>
+      <a href={`mailto:${INBOX}?subject=${encodeURIComponent(series.inquiry?.subject ?? series.title)}`} className="ui-button inline-flex"
+        onClick={() => track("inquire_click", { series_id: series.slug, kind: "whole_series" })}>Enquire about the album</a>
+      <Link to="/series/$slug" params={{ slug: series.slug }} className="ui-control mt-4 block opacity-70 hover:opacity-100">About the album →</Link>
+    </>
   );
 }
 

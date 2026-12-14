@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { Minus, Plus, ZoomIn, ZoomOut } from "lucide-react";
+import { Loader2, Minus, Plus, ZoomIn, ZoomOut } from "lucide-react";
 
 type Props = { src: string; full?: string; alt: string; w: number; h: number; className?: string; loading?: "lazy" | "eager" };
 
@@ -8,22 +8,38 @@ type Props = { src: string; full?: string; alt: string; w: number; h: number; cl
  * Click zooms in at the pointer, moving the mouse (or dragging on touch) travels over the work, click again to zoom out.
  * While zoomed, the wheel, a two-finger pinch or the +/− buttons set how close to look.
  * Zoom goes up to the file's own pixel size (at least 2×, at most 6×), so detail stays legible.
- * With `full`, the lighter `src` shows first; once the image is near the screen the full-resolution file
- * loads in the background and replaces it.
+ * With `full`, the lighter `src` shows first. On wide screens the full-resolution file then loads in the
+ * background; on phones (or with data saving) it loads only when the visitor zooms, with a spinner meanwhile.
+ * The swap waits until the big file is decoded, so the picture never flashes blurry.
  */
 export function ZoomImage({ src, full, alt, w, h, className = "", loading }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [shownSrc, setShownSrc] = useState(src);
+  const [ready, setReady] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const fullStarted = useRef(false);
+  const alive = useRef(true);
+  /** Fetch and decode the full-resolution file, then show it. */
+  const loadFull = () => {
+    if (!full || fullStarted.current) return;
+    fullStarted.current = true; setFetching(true);
+    const im = new Image(); im.src = full;
+    im.decode().catch(() => undefined).then(() => { if (alive.current) { setShownSrc(full); setFetching(false); } });
+  };
   useEffect(() => {
-    setShownSrc(src);
-    if (!full || !box.current) return;
-    let done = false;
-    const load = () => { const im = new Image(); im.onload = () => { if (!done) setShownSrc(full); }; im.src = full; };
+    alive.current = true; fullStarted.current = false;
+    setShownSrc(src); setFetching(false);
+    const img = box.current?.querySelector("img");
+    setReady(!!img?.complete && img.naturalWidth > 0);
+    const wide = window.matchMedia("(min-width: 768px)").matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!full || !box.current || !wide || saveData) return () => { alive.current = false; };
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); loadFull(); }
     }, { rootMargin: "400px" });
     io.observe(box.current);
-    return () => { done = true; io.disconnect(); };
+    return () => { alive.current = false; io.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, full]);
   const [zoomed, setZoomed] = useState(false);
   const [scale, setScale] = useState(2);
@@ -68,6 +84,7 @@ export function ZoomImage({ src, full, alt, w, h, className = "", loading }: Pro
 
   const toggle = (e: ReactMouseEvent) => {
     if (zoomed) { setZoomed(false); return; }
+    loadFull();
     setScale(Math.min(2.5, maxScale()));
     setOrigin(pointAt(e.clientX, e.clientY));
     setZoomed(true);
@@ -116,7 +133,7 @@ export function ZoomImage({ src, full, alt, w, h, className = "", loading }: Pro
 
   return (
     <div ref={box} role="button" tabIndex={0} aria-pressed={zoomed} aria-label={zoomed ? `Zoom out of ${alt}` : `Zoom into ${alt}`}
-      className={`zoom-frame group relative self-start overflow-hidden ${zoomed ? "is-zoomed" : ""}`}
+      className={`zoom-frame group relative self-start overflow-hidden ${zoomed ? "is-zoomed" : ""} ${ready ? "" : "is-loading"}`}
       onClick={(e) => { if (onControls(e)) return; if (dragged.current) { dragged.current = false; return; } toggle(e); }}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setScale(2); setOrigin({ x: 50, y: 50 }); setZoomed((z) => !z); }
@@ -126,9 +143,10 @@ export function ZoomImage({ src, full, alt, w, h, className = "", loading }: Pro
       }}
       onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setZoomed(false); }}>
-      <img src={shownSrc} alt={alt} width={w} height={h} loading={loading} draggable={false} className={className}
+      <img src={shownSrc} alt={alt} width={w} height={h} loading={loading} draggable={false} className={className} onLoad={() => setReady(true)}
         style={{ transform: zoomed ? `scale(${scale})` : undefined, transformOrigin: `${origin.x}% ${origin.y}%` }} />
-      <span aria-hidden className="zoom-badge">{zoomed ? <ZoomOut /> : <ZoomIn />}</span>
+      <span aria-hidden className="zoom-badge">{fetching && zoomed ? <Loader2 className="animate-spin" /> : zoomed ? <ZoomOut /> : <ZoomIn />}</span>
+      {!ready && <span aria-hidden className="zoom-loading"><Loader2 className="animate-spin" /></span>}
       {zoomed && (
         <span className="zoom-controls">
           <button type="button" aria-label="Zoom in" onClick={step(1.4)} disabled={scale >= maxScale() - 0.01}><Plus /></button>
