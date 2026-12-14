@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import type { Work } from "@/data/works";
+import { albumOf, type Work } from "@/data/works";
 
 /**
  * Works sold through Stripe, read live from Stripe itself (no database needed):
@@ -71,7 +71,7 @@ export function useSold(): Sold {
 export const remaining = (w: Work, sold: Sold) => Math.max(0, 1 - (sold.get(w.slug) ?? 0));
 
 /** A work can be bought only if it is marked available and copies are left after Stripe payments. */
-export const isForSale = (w: Work, sold: Sold) => w.available && !w.onRequest && remaining(w, sold) > 0;
+export const isForSale = (w: Work, sold: Sold) => w.available && !w.onRequest && !albumOf(w) && remaining(w, sold) > 0;
 export const isSold = (w: Work, sold: Sold) => !w.onRequest && (!w.available || remaining(w, sold) === 0);
 
 /** Available works first, sold ones at the end; order otherwise unchanged. */

@@ -39,6 +39,8 @@ export type Series = {
   description?: string;
   /** Closing line with an email link, e.g. to ask about buying the whole album. */
   inquiry?: { before: string; link: string; after: string; subject: string };
+  /** The series is sold only as one album: its works have no price of their own. */
+  album?: { pages: number; price: string };
 };
 
 /** Bodies of work. Each work joins one by its `series` field; the series page lists them in the order of `works`. */
@@ -69,17 +71,21 @@ export const SERIES: Series[] = [
       "It began with cardboard. At a flea market I found an old album with thick cardboard pages, signed by a nun in 1995. I wanted to know what drawing on those pages would feel like, and the whole series grew inside that album.",
       "I drew in colored and metallic pencil and ink. Where the metallic pencil met the ink, the surface began to shimmer, almost a pigment of its own. I didn't plan it. I kept it. That accident became a method: in the next series, on vintage paper, I added the shimmer on purpose.",
     ],
-    description: "Cardboard, by Iana Levman: drawings in colored and metallic pencil and ink on the thick cardboard pages of a 1995 flea-market album. Buy single works or the whole album.",
+    description: "Cardboard, by Iana Levman: drawings in colored and metallic pencil and ink on the thick cardboard pages of a 1995 flea-market album. Available only as the whole album of 24 drawings.",
     inquiry: {
-      before: "Each drawing can be bought on its own. Or you can have the whole album, every page as it is: ",
+      before: "These drawings are sold only together, as the album they were made in. Besides the pages shown here, it holds many more drawings that I chose not to include in the series, but without them the series would not exist. The whole album, 24 drawings, is €3,600 (€150 a drawing): ",
       link: "write to me",
-      after: " and we'll agree on a price.",
+      after: ".",
       subject: "The Cardboard album",
     },
+    album: { pages: 24, price: "€3,600" },
   },
 ];
 
 export const seriesWorks = (slug: string) => works.filter((w) => w.series === slug);
+
+/** The album a work is sold within, when its series is sold only as a whole. */
+export const albumOf = (w: Work) => SERIES.find((s) => s.slug === w.series && s.album);
 
 export const ARTIST = "Iana Levman";
 

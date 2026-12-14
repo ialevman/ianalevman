@@ -32,7 +32,8 @@ function Available() {
   const sold = useSold();
   const open = works.filter((w) => isForSale(w, sold));
   const groups = [
-    ...SERIES.map((s) => ({ series: s, items: open.filter((w) => w.series === s.slug) })),
+    // A series sold as one album shows all its drawings (without single prices) under the album's own offer.
+    ...SERIES.map((s) => ({ series: s, items: s.album ? works.filter((w) => w.series === s.slug && w.available) : open.filter((w) => w.series === s.slug) })),
     { series: undefined, items: open.filter((w) => !w.series) },
   ].filter((g) => g.items.length > 0);
   return (
@@ -53,7 +54,7 @@ function Available() {
               </h2>
               {series?.inquiry && (
                 <p className="mt-2 text-[15px] opacity-80">
-                  The whole album can also be acquired as one work.{" "}
+                  {series.album ? `Sold only as the whole album: ${series.album.pages} drawings, ${series.album.price}.` : "The whole album can also be acquired as one work."}{" "}
                   <a href={`mailto:${INBOX}?subject=${encodeURIComponent(series.inquiry.subject)}`} className="underline underline-offset-4" onClick={() => track("inquire_click", { series_id: series.slug, kind: "whole_series" })}>Enquire</a>
                 </p>
               )}
