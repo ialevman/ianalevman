@@ -107,10 +107,11 @@ function WorkPage() {
         </div>
         {/* The artist's own line about the work, then the plain facts. */}
         {work.text && <p className="mt-6 text-lg font-normal leading-relaxed">{work.text}</p>}
-        <div className="ui-control mt-6 flex flex-col gap-1 opacity-70">
-          <span>{work.medium}</span>
-          {work.category === "Works on Paper" && <span>Delivered unframed</span>}
-          {work.shown && <span>Shown at {work.shown}</span>}
+        {/* Sentence case, by importance: the medium first and darker, the practical notes smaller and lighter. */}
+        <div className="mt-6 flex flex-col gap-1.5">
+          <span className="text-[15px] leading-snug opacity-85">{work.medium}</span>
+          {work.category === "Works on Paper" && <span className="text-[13px] leading-snug opacity-50">Delivered unframed</span>}
+          {work.shown && <span className="text-[13px] leading-snug opacity-50">Shown at {work.shown}</span>}
         </div>
         <div className={wide ? "pt-6 md:mt-auto" : "mt-6"}>
           {work.onRequest ? (
