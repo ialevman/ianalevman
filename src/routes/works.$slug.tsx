@@ -137,7 +137,7 @@ function WorkPage() {
 function AlbumOffer({ series }: { series: NonNullable<ReturnType<typeof albumOf>> }) {
   return (
     <>
-      <p className="ui-control mb-2 opacity-70">Sold only as the whole {series.title} album</p>
+      <p className="ui-control mb-2 opacity-70">Sold only together, as {series.title}</p>
       <p className="ui-control mb-5">{series.album!.pages} drawings · {series.album!.price}</p>
       <a href={`mailto:${INBOX}?subject=${encodeURIComponent(series.inquiry?.subject ?? series.title)}`} className="ui-button inline-flex"
         onClick={() => track("inquire_click", { series_id: series.slug, kind: "whole_series" })}>Enquire about the album</a>

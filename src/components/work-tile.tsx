@@ -8,13 +8,13 @@ import { useSold, isSold } from "@/lib/sold";
  * Title, then "year · size", then the medium on its own line.
  * The price shows only where asked for (`showPrice`), so the portfolio pages stay price-free.
  */
-export function WorkTile({ w, showPrice = false, showSeries = false }: { w: Work; showPrice?: boolean; showSeries?: boolean }) {
+export function WorkTile({ w, showPrice = false, showSeries = false, large = false }: { w: Work; showPrice?: boolean; showSeries?: boolean; large?: boolean }) {
   const c = w.category;
   const sold = isSold(w, useSold());
   return (
     <Link to="/works/$slug" params={{ slug: w.slug }} className="group block">
       <img src={w.image} alt={w.title} width={w.w} height={w.h} loading="lazy"
-        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
+        className={`fade-in glass-hover h-auto w-full ${c === "Video" ? "aspect-video object-cover" : c === "Works on Paper" ? (w.w > w.h ? "aspect-[29/21] object-contain object-left-bottom" : "aspect-[21/29] max-h-[calc(100vh-220px)] object-contain object-left-bottom") : large ? "" : "aspect-[4/5] max-h-[calc(100vh-220px)] object-contain object-left-bottom"}`} />
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
         <span className="text-[15px] font-normal group-hover:underline">{w.title}</span>
         {sold ? <Label className="gallery-caption">Sold</Label> : showPrice && w.price && !albumOf(w) ? <Label className="gallery-caption">{w.price}</Label> : null}
