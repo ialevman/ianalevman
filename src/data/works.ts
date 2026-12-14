@@ -69,7 +69,7 @@ export const SERIES: Series[] = [
     lead: "gods-ear",
     statement: [
       "At a flea market I found an old album with thick cardboard pages, signed by a nun in 1995. I wanted to know what drawing on those pages would feel like, and the whole series grew inside that album.",
-      "I drew in colored and metallic pencil and ink. Where the metallic pencil met the ink, the surface began to shimmer, almost a pigment of its own. I didn't plan it. I kept it. That accident became a method: in the next series, on vintage paper, I added the shimmer on purpose.",
+      "I drew in colored and metallic pencil and ink. Where the metallic pencil met the ink, the surface began to shimmer. That accident appears in the next series: on vintage paper, I added the shimmer on purpose.",
     ],
     description: "Nun's album, by Iana Levman: drawings in colored and metallic pencil and ink on the thick cardboard pages of a 1995 flea-market album. Available only as the whole album of 24 drawings.",
     inquiry: {
