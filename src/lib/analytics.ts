@@ -8,6 +8,15 @@
 // GA4 property "Iana Levman — Art (art.ianalevman.com)". The id is public; VITE_GA_MEASUREMENT_ID overrides it.
 export const GA_ID = (import.meta.env["VITE_GA_MEASUREMENT_ID"] as string | undefined) || "G-SVR9CH6TZV";
 const CONSENT_KEY = "analytics-consent";
+/**
+ * The artist's own devices: opening any page with ?notrack once switches analytics off for good on that
+ * browser (no banner, nothing sent); ?track switches it back on.
+ */
+const OPTOUT_KEY = "analytics-optout";
+
+function optedOut(): boolean {
+  try { return localStorage.getItem(OPTOUT_KEY) === "1"; } catch { return false; }
+}
 
 type Gtag = (...args: unknown[]) => void;
 declare global { interface Window { dataLayer?: unknown[]; gtag?: Gtag } }
@@ -15,6 +24,7 @@ declare global { interface Window { dataLayer?: unknown[]; gtag?: Gtag } }
 export type Consent = "granted" | "denied" | null;
 
 export function getConsent(): Consent {
+  if (optedOut()) return "denied";
   try { const v = localStorage.getItem(CONSENT_KEY); return v === "granted" || v === "denied" ? v : null; } catch { return null; }
 }
 
@@ -22,7 +32,7 @@ let loaded = false;
 const queue: [string, Record<string, unknown>][] = [];
 
 function load() {
-  if (loaded || !GA_ID || typeof window === "undefined") return;
+  if (loaded || !GA_ID || typeof window === "undefined" || optedOut()) return;
   loaded = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function gtag() { window.dataLayer!.push(arguments); } as Gtag;
@@ -44,7 +54,14 @@ export function setConsent(c: "granted" | "denied") {
 }
 
 /** Call once on start: loads GA if the visitor accepted on an earlier visit. */
-export function initAnalytics() { if (getConsent() === "granted") load(); }
+export function initAnalytics() {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.has("notrack")) localStorage.setItem(OPTOUT_KEY, "1");
+    if (q.has("track")) localStorage.removeItem(OPTOUT_KEY);
+  } catch { /* storage unavailable */ }
+  if (getConsent() === "granted") load();
+}
 
 /** Send an event (kept until consent is given during this visit, dropped if declined). */
 export function track(name: string, params: Record<string, unknown> = {}) {
