@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/series/$slug")({
   loader: ({ params }) => {
-    // The series was first published as "Cupboard"; keep old links working.
-    if (params.slug === "cupboard") throw redirect({ to: "/series/$slug", params: { slug: "cardboard" }, statusCode: 301 });
+    // The series was first published as "Cupboard", then "Cardboard"; keep old links working.
+    if (params.slug === "cupboard" || params.slug === "cardboard") throw redirect({ to: "/series/$slug", params: { slug: "nuns-album" }, statusCode: 301 });
     const series = SERIES.find((s) => s.slug === params.slug);
     if (!series) throw notFound();
     return { series };
@@ -67,7 +67,8 @@ function SeriesPage() {
         </div>
         {available > 0 && <Link to="/available" className="ui-control mt-12 inline-flex min-h-11 items-center opacity-70 hover:opacity-100">{available} {available === 1 ? "work" : "works"} available →</Link>}
         <div className="mt-8 grid items-start gap-x-10 gap-y-16 md:grid-cols-2">
-          {items.map((w) => <div key={w.slug} className={w.category === "Paintings" ? "md:col-span-2 md:max-w-[66%]" : undefined}><WorkTile w={w} /></div>)}
+          {/* A painting spans both columns: about twice the width of a work on paper beside it. */}
+          {items.map((w) => <div key={w.slug} className={w.category === "Paintings" ? "md:col-span-2" : undefined}><WorkTile w={w} large={w.category === "Paintings"} /></div>)}
         </div>
               </div>
     </section>
