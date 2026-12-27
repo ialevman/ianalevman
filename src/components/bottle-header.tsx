@@ -8,15 +8,26 @@ import { Button } from "@/components/ui/button";
 import { shouldHideBottle, shouldRenderBottle } from "@/lib/header-scroll";
 
 const NAV = [
-  { to: "/", label: "Works", exact: true },
-  { to: "/cv", label: "CV", exact: false },
-  { to: "/about", label: "About", exact: false },
-  { to: "/press", label: "Press", exact: false },
+  { to: "/", hash: "artworks", label: "Works", exact: true },
+  { to: "/cv", hash: undefined, label: "CV", exact: false },
+  { to: "/about", hash: undefined, label: "About", exact: false },
+  { to: "/press", hash: undefined, label: "Press", exact: false },
 ] as const;
 
-function NavItem({ to, label, exact, className = "bottle-label-link", onClick }: { to: (typeof NAV)[number]["to"]; label: string; exact: boolean; className?: string; onClick?: () => void }) {
+/** Smooth unless the visitor asked their device for less motion. */
+function scrollBehavior(): ScrollBehavior {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+}
+
+function NavItem({ to, hash, label, exact, className = "bottle-label-link", onClick }: { to: (typeof NAV)[number]["to"]; hash?: string | undefined; label: string; exact: boolean; className?: string; onClick?: () => void }) {
+  const handleClick = () => {
+    onClick?.();
+    // Already at this address: the router has nothing to navigate to, so scroll to the section here.
+    if (hash && window.location.pathname === to && window.location.hash === `#${hash}`)
+      document.getElementById(hash)?.scrollIntoView({ behavior: scrollBehavior() });
+  };
   return (
-    <Link to={to} activeOptions={{ exact }} className={className} activeProps={{ className: "is-active" }} onClick={onClick}>
+    <Link to={to} {...(hash ? { hash, hashScrollIntoView: { behavior: scrollBehavior() } } : {})} activeOptions={{ exact }} className={className} activeProps={{ className: "is-active" }} onClick={handleClick}>
       {label}
     </Link>
   );
@@ -87,7 +98,7 @@ export function BottleHeader() {
     {hidden && (
       <Button variant="lettering" size="icon" className="back-to-header fixed bottom-6 right-4 z-50 md:right-6"
         aria-label="Back to top" title="Back to top"
-        onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+        onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}>
         <ArrowUp aria-hidden />
       </Button>
     )}

@@ -46,7 +46,7 @@ function Index() {
         Video performance: Mirror in the mirror, 2026
       </p>
 
-      <section data-artworks-start className="gallery-lettering mt-20">
+      <section id="artworks" data-artworks-start className="gallery-lettering mt-20">
         <StickyBar className="artworks-header">
         <div className="mx-auto max-w-6xl px-5 py-4 md:py-5">
         <h1 className="page-title text-[40px] md:text-[64px]">Artworks</h1>
