@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ARTIST } from "@/data/works";
 const half = { url: "/media/bottle-restored-cap.webp" };
@@ -20,11 +20,15 @@ function scrollBehavior(): ScrollBehavior {
 }
 
 function NavItem({ to, hash, label, exact, className = "bottle-label-link", onClick }: { to: (typeof NAV)[number]["to"]; hash?: string | undefined; label: string; exact: boolean; className?: string; onClick?: () => void }) {
-  const handleClick = () => {
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.();
-    // Already at this address: the router has nothing to navigate to, so scroll to the section here.
-    if (hash && window.location.pathname === to && window.location.hash === `#${hash}`)
-      document.getElementById(hash)?.scrollIntoView({ behavior: scrollBehavior() });
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Already at this address: the router would put the old scroll position back, so scroll here instead.
+    const { pathname, search, hash: current } = window.location;
+    const section = hash && pathname === to && !search && current === `#${hash}` ? document.getElementById(hash) : null;
+    if (!section) return;
+    event.preventDefault();
+    section.scrollIntoView({ behavior: scrollBehavior() });
   };
   return (
     <Link to={to} {...(hash ? { hash, hashScrollIntoView: { behavior: scrollBehavior() } } : {})} activeOptions={{ exact }} className={className} activeProps={{ className: "is-active" }} onClick={handleClick}>
